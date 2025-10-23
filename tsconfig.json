@@ -1,0 +1,16 @@
+{
+    "compilerOptions": {
+        "ignoreDeprecations": "6.0",
+        "module": "CommonJS",
+        "target": "ES2021",
+        "strict": true,
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "moduleResolution": "node",
+        "experimentalDecorators": true,
+        "emitDecoratorMetadata": true,
+        "outDir": "dist",
+        "rootDir": "src"
+    },
+    "include": ["src"]
+}
