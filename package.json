@@ -13,7 +13,10 @@
     "scripts": {
         "start": "ts-node src/handler/main.ts",
         "dev": "nodemon --watch src --ext ts,json --exec ts-node src/handler/main.ts",
-        "test": "echo \"Error: no test specified\" && exit 1"
+        "test": "jest --passWithNoTests --coverage",
+        "test:watch": "jest --watch",
+        "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/jest/bin/jest.js --runInBand",
+        "test:e2e": "jest --config ./test/jest-e2e.json"
     },
     "dependencies": {
         "@nestjs/config": "^4.0.2",
@@ -21,7 +24,6 @@
         "@nestjs/passport": "^11.0.5",
         "@nestjs/platform-express": "^11.1.7",
         "@nestjs/swagger": "^11.2.1",
-        "@nestjs/testing": "^11.1.7",
         "@nestjs/typeorm": "^11.0.0",
         "class": "^0.1.4",
         "class-transformer": "^0.5.1",
@@ -39,6 +41,7 @@
         "typeorm": "^0.3.27"
     },
     "devDependencies": {
+        "@nestjs/testing": "^11.1.7",
         "@types/jest": "^30.0.0",
         "eslint": "^9.38.0",
         "husky": "^9.1.7",

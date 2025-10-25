@@ -7,9 +7,9 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Not, Repository } from "typeorm";
 import { AlbumEntity } from "../model/album.entity";
 import { IAlbumService } from "./interface/IAlbumService.interface";
-import { CreateAlbumDto } from "../module/dto/createAlbum.dto";
-import { AlbumDto } from "../module/dto/album.dto";
-import { UpdateAlbumDto } from "../module/dto/updateAlbum.dto";
+import { CreateAlbumDto } from "../model/dto/createAlbum.dto";
+import { AlbumDto } from "../model/dto/album.dto";
+import { UpdateAlbumDto } from "../model/dto/updateAlbum.dto";
 
 @Injectable()
 export class AlbumService extends IAlbumService {

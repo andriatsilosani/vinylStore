@@ -14,10 +14,10 @@ import {
     Put,
 } from "@nestjs/common";
 import { AlbumEntity } from "../model/album.entity";
-import { CreateAlbumDto } from "../module/dto/createAlbum.dto";
+import { CreateAlbumDto } from "../model/dto/createAlbum.dto";
 import { IAlbumService } from "../service/interface/IAlbumService.interface";
-import { AlbumDto } from "../module/dto/album.dto";
-import { UpdateAlbumDto } from "../module/dto/updateAlbum.dto";
+import { AlbumDto } from "../model/dto/album.dto";
+import { UpdateAlbumDto } from "../model/dto/updateAlbum.dto";
 
 @Controller("albums")
 export class AlbumController {

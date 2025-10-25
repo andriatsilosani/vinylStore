@@ -2,3 +2,4 @@ NODE_MODULES
 package-lock.json
 nodemon.json
 .env
+coverage

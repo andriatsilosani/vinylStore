@@ -1,4 +1,4 @@
-import { AlbumEntity } from "../../model/album.entity";
+import { AlbumEntity } from "../album.entity";
 
 export class AlbumDto {
     title!: string;
