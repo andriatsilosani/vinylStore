@@ -33,7 +33,7 @@ export class AlbumController {
 
     @Get(":id")
     @HttpCode(HttpStatus.OK)
-    async getOne(@Param("id", ParseIntPipe) id: string): Promise<AlbumDto> {
+    async getOne(@Param("id") id: string): Promise<AlbumDto> {
         return this.albumService.findOne(id);
     }
 
