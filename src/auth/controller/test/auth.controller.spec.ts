@@ -64,7 +64,7 @@ describe('AuthController', () => {
                 updatedAt: new Date(),
                 role: 'client',
                 vinyls: [],
-                profilePicture: undefined,
+                avatar: undefined,
                 hashPassword: async () => {},
             };
 

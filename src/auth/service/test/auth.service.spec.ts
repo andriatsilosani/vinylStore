@@ -77,7 +77,7 @@ describe('AuthService', () => {
                 lastName: 'Tsilosani',
                 email: 'andria@example.com',
                 password: '123456',
-                profilePicture: undefined,
+                avatar: undefined,
             };
 
             userRepository.findOne.mockResolvedValue(null);
