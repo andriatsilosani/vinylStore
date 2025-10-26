@@ -1,7 +1,7 @@
-import { Repository } from "typeorm";
-import jwt from "jsonwebtoken";
-import { RegisterUserDto } from "../../user/model/dto/registerUser.dto";
-import { UserEntity } from "../../user/model/user.entity";
+import { Repository } from 'typeorm';
+import jwt from 'jsonwebtoken';
+import { RegisterUserDto } from '../../user/model/dto/registerUser.dto';
+import { UserEntity } from '../../user/model/user.entity';
 import {
     BadRequestException,
     ConflictException,
@@ -9,11 +9,15 @@ import {
     InternalServerErrorException,
     Logger,
     NotFoundException,
-} from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import bcrypt from "bcrypt";
-import { LoginUserDto } from "../../user/model/dto/loginUser.dto";
-import { IAuthService } from "./interface/auth.interface";
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import bcrypt from 'bcrypt';
+import { LoginUserDto } from '../../user/model/dto/loginUser.dto';
+import { IAuthService } from './interface/auth.interface';
+import { IGoogleUser } from '../types/auth.type';
+import { UserDto } from '../../user/model/dto/user.dto';
+import { JwtService } from '@nestjs/jwt';
+import { AuthResponseDto } from '../../user/model/dto/authResponse.dto';
 
 @Injectable()
 export class AuthService extends IAuthService {
@@ -21,16 +25,17 @@ export class AuthService extends IAuthService {
 
     constructor(
         @InjectRepository(UserEntity)
-        private readonly userRepository: Repository<UserEntity>
+        private readonly userRepository: Repository<UserEntity>,
+        private readonly jwtService: JwtService
     ) {
         super();
     }
 
     async registerUser(dto: RegisterUserDto): Promise<UserEntity> {
-        const { firstName, lastName, profilePicture, email, password } = dto;
+        const { firstName, lastName, avatar, email, password } = dto;
 
         if (!firstName || !lastName || !email || !password) {
-            throw new BadRequestException("All fielads are required");
+            throw new BadRequestException('All fielads are required');
         }
 
         const existing = await this.userRepository.findOne({
@@ -39,7 +44,7 @@ export class AuthService extends IAuthService {
 
         if (existing) {
             throw new ConflictException(
-                "User already registered with this email"
+                'User already registered with this email'
             );
         }
 
@@ -47,7 +52,7 @@ export class AuthService extends IAuthService {
         const user = this.userRepository.create({
             firstName,
             lastName,
-            profilePicture,
+            avatar,
             email,
             password: hashed,
         });
@@ -57,7 +62,7 @@ export class AuthService extends IAuthService {
             return saved;
         } catch (error) {
             Logger.error(error);
-            throw new InternalServerErrorException("Failed to create user");
+            throw new InternalServerErrorException('Failed to create user');
         }
     }
 
@@ -71,18 +76,18 @@ export class AuthService extends IAuthService {
         });
 
         if (!user) {
-            throw new NotFoundException("User not found");
+            throw new NotFoundException('User not found');
         }
 
         const secret = process.env.JWT_SECRET;
         if (!secret) {
             throw new InternalServerErrorException(
-                "JWT_SECRET  environment variable not set"
+                'JWT_SECRET  environment variable not set'
             );
         }
 
         const token = jwt.sign({ id: user.id, email: user.email }, secret, {
-            expiresIn: "7d",
+            expiresIn: '7d',
         });
         return { token };
     }
@@ -97,6 +102,40 @@ export class AuthService extends IAuthService {
 
     async logout(token: string): Promise<{ message: string }> {
         this.blacklistToken(token);
-        return { message: "You have been logged out successfully" };
+        return { message: 'You have been logged out successfully' };
+    }
+
+    async validateGoogleUser(data: IGoogleUser): Promise<AuthResponseDto> {
+        const { googleId, email, firstName, lastName, avatar } = data;
+
+        let user = await this.userRepository.findOne({ where: { googleId } });
+
+        if (!user) {
+            user = await this.userRepository.findOne({ where: { email } });
+        }
+
+        if (!user) {
+            user = this.userRepository.create({
+                googleId,
+                email,
+                firstName,
+                lastName,
+                avatar,
+                role: 'client',
+            });
+            await this.userRepository.save(user);
+        } else if (!user.googleId) {
+            user.googleId = googleId;
+            user.avatar = avatar;
+            await this.userRepository.save(user);
+        }
+
+        const token = this.jwtService.sign({
+            sub: user.id,
+            email: user.email,
+            google: true,
+        });
+
+        return new AuthResponseDto(user, token);
     }
 }

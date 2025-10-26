@@ -15,6 +15,7 @@ describe('AuthController', () => {
         registerUser: jest.Mock;
         loginUser: jest.Mock;
         logout: jest.Mock;
+        validateGoogleUser: jest.Mock;
     };
 
     beforeEach(async () => {
@@ -22,6 +23,7 @@ describe('AuthController', () => {
             registerUser: jest.fn(),
             loginUser: jest.fn(),
             logout: jest.fn(),
+            validateGoogleUser: jest.fn(),
         };
 
         const module: TestingModule = await Test.createTestingModule({
@@ -64,7 +66,7 @@ describe('AuthController', () => {
                 updatedAt: new Date(),
                 role: 'client',
                 vinyls: [],
-                profilePicture: undefined,
+                avatar: undefined,
                 hashPassword: async () => {},
             };
 
@@ -179,6 +181,55 @@ describe('AuthController', () => {
             await expect(controller.logout(mockRequest)).rejects.toThrow(
                 'Failed to logout'
             );
+        });
+    });
+
+    describe('googleAuthRedirect', () => {
+        it('should validate Google user and return AuthResponseDto', async () => {
+            const mockGoogleUser = {
+                googleId: '1234567890',
+                email: 'andriatsilosani1@gmail.com',
+                firstName: 'Andria',
+                lastName: 'Tsilosani',
+                avatar: 'https://lh3.googleusercontent.com/a/test',
+            };
+
+            const mockResponse = {
+                user: {
+                    id: 'uuid-123',
+                    firstName: 'Andria',
+                    lastName: 'Tsilosani',
+                    email: 'andriatsilosani1@gmail.com',
+                    avatar: 'https://lh3.googleusercontent.com/a/test',
+                    googleId: '1234567890',
+                    role: 'client' as const,
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
+                },
+                token: 'mock-jwt-token',
+            };
+
+            mockAuthService.validateGoogleUser = jest
+                .fn()
+                .mockResolvedValue(mockResponse);
+
+            const req = { user: mockGoogleUser } as unknown as Request;
+            const result = await controller.googleAuthRedirect(req);
+
+            expect(mockAuthService.validateGoogleUser).toHaveBeenCalledWith({
+                googleId: mockGoogleUser.googleId,
+                email: mockGoogleUser.email,
+                firstName: mockGoogleUser.firstName,
+                lastName: mockGoogleUser.lastName,
+                avatar: mockGoogleUser.avatar,
+            });
+
+            expect(result).toEqual(mockResponse);
+        });
+
+        it('should throw if req.user is undefined', async () => {
+            const req = { user: undefined } as unknown as Request;
+            await expect(controller.googleAuthRedirect(req)).rejects.toThrow();
         });
     });
 });
