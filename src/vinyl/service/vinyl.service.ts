@@ -33,34 +33,46 @@ export class VinylService extends IVinylService {
     }
 
     async createVinyl(dto: CreateVinylDto): Promise<VinylDto> {
-        const { title, authorName, price, description, image } = dto;
+        try {
+            const { title, authorName, price, description, image } = dto;
 
-        if (!title?.trim() || !authorName || !price) {
-            throw new BadRequestException("Missing Required Fields");
-        }
-        const duplicate = await this.vinylRepository.findOne({
-            where: { title },
-        });
-        if (duplicate) {
-            throw new BadRequestException(
-                "Vinyl with this title already exists"
-            );
-        }
-        const numericPrice = Number(price);
-        if (isNaN(numericPrice)) {
-            throw new BadRequestException("Price must be a valid number");
-        }
+            if (!title?.trim() || !authorName || !price) {
+                throw new BadRequestException("Missing Required Fields");
+            }
 
-        const vinyl = this.vinylRepository.create({
-            title,
-            authorName,
-            price: numericPrice,
-            description,
-            image,
-        });
+            const duplicate = await this.vinylRepository.findOne({
+                where: { title },
+            });
+            if (duplicate) {
+                throw new BadRequestException(
+                    "Vinyl with this title already exists"
+                );
+            }
 
-        const savedVinyl = await this.vinylRepository.save(vinyl);
-        return new VinylDto(savedVinyl);
+            const numericPrice = Number(price);
+            if (isNaN(numericPrice)) {
+                throw new BadRequestException("Price must be a valid number");
+            }
+
+            const vinyl = this.vinylRepository.create({
+                title,
+                authorName,
+                price: numericPrice,
+                description,
+                image,
+            });
+
+            const savedVinyl = await this.vinylRepository.save(vinyl);
+            return new VinylDto(savedVinyl);
+        } catch (error: any) {
+            console.error("Error creating vinyl:", error.message);
+            if (error.code === "23505") {
+                throw new BadRequestException(
+                    "A vinyl with this title already exists"
+                );
+            }
+            throw error;
+        }
     }
 
     async updateVinyl(id: string, dto: UpdateVinylDto): Promise<VinylDto> {

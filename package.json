@@ -13,6 +13,10 @@
     "scripts": {
         "start": "ts-node src/handler/main.ts",
         "dev": "nodemon --watch src --ext ts,json --exec ts-node src/handler/main.ts",
+        "lint": "eslint .",
+        "prettier:check": "prettier . --check",
+        "format": "prettier . --write",
+        "build": "tsc -p tsconfig.json",
         "test": "jest --passWithNoTests --coverage",
         "test:watch": "jest --watch",
         "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/jest/bin/jest.js --runInBand",
@@ -25,6 +29,7 @@
         "@nestjs/platform-express": "^11.1.7",
         "@nestjs/swagger": "^11.2.1",
         "@nestjs/typeorm": "^11.0.0",
+        "bcrypt": "^6.0.0",
         "class": "^0.1.4",
         "class-transformer": "^0.5.1",
         "class-validator": "^0.14.2",
@@ -42,6 +47,7 @@
     },
     "devDependencies": {
         "@nestjs/testing": "^11.1.7",
+        "@types/bcrypt": "^6.0.0",
         "@types/jest": "^30.0.0",
         "eslint": "^9.38.0",
         "husky": "^9.1.7",
