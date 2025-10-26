@@ -1,0 +1,143 @@
+import { Test, TestingModule } from "@nestjs/testing";
+import { VinylService } from "../vinyl.service";
+import { VinylEntity } from "../../model/vinyl.entity";
+import { Repository } from "typeorm";
+import { getRepositoryToken } from "@nestjs/typeorm";
+import { BadRequestException, NotFoundException } from "@nestjs/common";
+import { CreateVinylDto } from "../../model/dto/createVinyl.dto";
+import { UpdateVinylDto } from "../../model/dto/updateVinyl.dto";
+import { VinylDto } from "../../model/dto/vinyl.dto";
+
+describe("VinylService", () => {
+    let service: VinylService;
+    let repository: jest.Mocked<Repository<VinylEntity>>;
+
+    const mockVinylEntity: VinylEntity = {
+        id: "uuid-123",
+        title: "Abbey Road",
+        authorName: "The Beatles",
+        description: "Classic Beatles vinyl",
+        price: 29.99,
+        image: "cover.jpg",
+        averageScore: 4.8,
+        createdAt: new Date(),
+    };
+
+    beforeEach(async () => {
+        const mockRepo = {
+            find: jest.fn(),
+            findOne: jest.fn(),
+            findOneBy: jest.fn(),
+            create: jest.fn(),
+            save: jest.fn(),
+            remove: jest.fn(),
+        };
+
+        const module: TestingModule = await Test.createTestingModule({
+            providers: [
+                VinylService,
+                {
+                    provide: getRepositoryToken(VinylEntity),
+                    useValue: mockRepo,
+                },
+            ],
+        }).compile();
+
+        service = module.get<VinylService>(VinylService);
+        repository = module.get(getRepositoryToken(VinylEntity));
+    });
+
+    afterEach(() => jest.clearAllMocks());
+
+    it("should return all vinyls", async () => {
+        repository.find.mockResolvedValue([mockVinylEntity]);
+        const result = await service.findAll();
+        expect(result).toEqual([mockVinylEntity]);
+        expect(repository.find).toHaveBeenCalledTimes(1);
+    });
+
+    it("should return one vinyl by id", async () => {
+        repository.findOneBy.mockResolvedValue(mockVinylEntity);
+        const result = await service.findOne("uuid-123");
+        expect(result).toEqual(mockVinylEntity);
+        expect(repository.findOneBy).toHaveBeenCalledWith({ id: "uuid-123" });
+    });
+
+    it("should throw NotFoundException if vinyl not found", async () => {
+        repository.findOneBy.mockResolvedValue(null);
+        await expect(service.findOne("missing")).rejects.toThrow(
+            NotFoundException
+        );
+    });
+
+    it("should create and save a new vinyl", async () => {
+        const dto: CreateVinylDto = {
+            title: "New Vinyl",
+            authorName: "Artist",
+            price: 25.5,
+            description: "A test vinyl",
+            image: "img.jpg",
+        };
+
+        repository.findOne.mockResolvedValue(null);
+        repository.create.mockReturnValue(mockVinylEntity);
+        repository.save.mockResolvedValue(mockVinylEntity);
+
+        const result = await service.createVinyl(dto);
+        expect(result).toBeInstanceOf(VinylDto);
+        expect(repository.create).toHaveBeenCalled();
+        expect(repository.save).toHaveBeenCalled();
+    });
+
+    it("should throw BadRequestException if missing required fields", async () => {
+        const dto: any = { title: "", authorName: "", price: null };
+        await expect(service.createVinyl(dto)).rejects.toThrow(
+            BadRequestException
+        );
+    });
+
+    it("should throw BadRequestException if duplicate title exists", async () => {
+        const dto: CreateVinylDto = {
+            title: "Abbey Road",
+            authorName: "The Beatles",
+            price: 29.99,
+        };
+        repository.findOne.mockResolvedValue(mockVinylEntity);
+        await expect(service.createVinyl(dto)).rejects.toThrow(
+            BadRequestException
+        );
+    });
+
+    it("should update an existing vinyl", async () => {
+        const dto: UpdateVinylDto = { title: "Updated Title", price: 20 };
+        repository.findOneBy.mockResolvedValue(mockVinylEntity);
+        repository.save.mockResolvedValue({ ...mockVinylEntity, ...dto });
+
+        const result = await service.updateVinyl("uuid-123", dto);
+        expect(result).toBeInstanceOf(VinylDto);
+        expect(repository.save).toHaveBeenCalled();
+    });
+
+    it("should throw NotFoundException when updating a missing vinyl", async () => {
+        repository.findOneBy.mockResolvedValue(null);
+        await expect(service.updateVinyl("missing", {})).rejects.toThrow(
+            NotFoundException
+        );
+    });
+
+    it("should delete an vinyl and return confirmation message", async () => {
+        repository.findOneBy.mockResolvedValue(mockVinylEntity);
+        repository.remove.mockResolvedValue(mockVinylEntity);
+
+        const result = await service.deleteVinyl("uuid-123");
+        expect(result).toEqual({ message: "Vinyl Removed Successfully" });
+        expect(repository.remove).toHaveBeenCalledWith(mockVinylEntity);
+    });
+
+    it("should throw NotFoundException when deleting a missing vinyl", async () => {
+        repository.findOneBy.mockResolvedValue(null);
+        await expect(service.deleteVinyl("missing")).rejects.toThrow(
+            NotFoundException
+        );
+    });
+});

@@ -1,0 +1,95 @@
+import { Test, TestingModule } from "@nestjs/testing";
+import { VinylController } from "../vinyl.controller";
+import { IVinylService } from "../../service/interface/IVinylService.interface";
+import { VinylDto } from "../../model/dto/vinyl.dto";
+import { CreateVinylDto } from "../../model/dto/createVinyl.dto";
+import { UpdateVinylDto } from "../../model/dto/updateVinyl.dto";
+import { BadRequestException } from "@nestjs/common";
+
+describe("VinylController", () => {
+    let controller: VinylController;
+    let service: IVinylService;
+
+    const mockVinyl: VinylDto = {
+        title: "Abbey Road",
+        authorName: "The Beatles",
+        description: "Classic vinyl",
+        price: 29.99,
+        image: "cover.jpg",
+        averageScore: 4.8,
+        createdAt: new Date(),
+    };
+
+    const mockVinylService = {
+        findAll: jest.fn().mockResolvedValue([mockVinyl]),
+        findOne: jest.fn().mockResolvedValue(mockVinyl),
+        createVinyl: jest.fn().mockResolvedValue(mockVinyl),
+        updateVinyl: jest
+            .fn()
+            .mockResolvedValue({ ...mockVinyl, title: "Updated Title" }),
+        deleteVinyl: jest
+            .fn()
+            .mockResolvedValue({ message: "Vinyl deleted successfully" }),
+    };
+
+    beforeEach(async () => {
+        const module: TestingModule = await Test.createTestingModule({
+            controllers: [VinylController],
+            providers: [{ provide: IVinylService, useValue: mockVinylService }],
+        }).compile();
+
+        controller = module.get<VinylController>(VinylController);
+        service = module.get<IVinylService>(IVinylService);
+    });
+
+    afterEach(() => {
+        jest.clearAllMocks();
+    });
+
+    it("should return all vinyls", async () => {
+        const result = await controller.getAll();
+        expect(result).toEqual([mockVinyl]);
+        expect(service.findAll).toHaveBeenCalledTimes(1);
+    });
+
+    it("should return one vinyl by id", async () => {
+        const id = "uuid-123";
+        const result = await controller.getOne(id);
+        expect(result).toEqual(mockVinyl);
+        expect(service.findOne).toHaveBeenCalledWith(id);
+    });
+
+    it("should create a new vinyl", async () => {
+        const dto: CreateVinylDto = {
+            title: "Abbey Road",
+            authorName: "The Beatles",
+            price: 29.99,
+        };
+        const result = await controller.createVinyl(dto);
+        expect(result).toEqual(mockVinyl);
+        expect(service.createVinyl).toHaveBeenCalledWith(dto);
+    });
+
+    it("should update an vinyl", async () => {
+        const id = "uuid-123";
+        const dto: UpdateVinylDto = { title: "Updated Title" };
+        const result = await controller.updateVinyl(id, dto);
+        expect(result.title).toBe("Updated Title");
+        expect(service.updateVinyl).toHaveBeenCalledWith(id, dto);
+    });
+
+    it("should throw BadRequestException when no fields provided for update", async () => {
+        const id = "uuid-123";
+        const dto: UpdateVinylDto = {};
+        await expect(controller.updateVinyl(id, dto)).rejects.toThrow(
+            BadRequestException
+        );
+    });
+
+    it("should delete an vinyl", async () => {
+        const id = "uuid-123";
+        const result = await controller.deleteVinyl(id);
+        expect(result).toEqual({ message: "Vinyl deleted successfully" });
+        expect(service.deleteVinyl).toHaveBeenCalledWith(id);
+    });
+});

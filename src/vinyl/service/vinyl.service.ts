@@ -1,0 +1,90 @@
+import {
+    BadRequestException,
+    Injectable,
+    NotFoundException,
+} from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Not, Repository } from "typeorm";
+import { VinylEntity } from "../model/vinyl.entity";
+import { IVinylService } from "./interface/IVinylService.interface";
+import { CreateVinylDto } from "../model/dto/createVinyl.dto";
+import { VinylDto } from "../model/dto/vinyl.dto";
+import { UpdateVinylDto } from "../model/dto/updateVinyl.dto";
+
+@Injectable()
+export class VinylService extends IVinylService {
+    constructor(
+        @InjectRepository(VinylEntity)
+        private readonly vinylRepository: Repository<VinylEntity>
+    ) {
+        super();
+    }
+
+    async findAll(): Promise<VinylEntity[]> {
+        return this.vinylRepository.find();
+    }
+
+    async findOne(id: string): Promise<VinylEntity> {
+        const vinyl = await this.vinylRepository.findOneBy({ id });
+        if (!vinyl) {
+            throw new NotFoundException(`Vinyl with ID ${id} not found`);
+        }
+        return vinyl;
+    }
+
+    async createVinyl(dto: CreateVinylDto): Promise<VinylDto> {
+        const { title, authorName, price, description, image } = dto;
+
+        if (!title?.trim() || !authorName || !price) {
+            throw new BadRequestException("Missing Required Fields");
+        }
+        const duplicate = await this.vinylRepository.findOne({
+            where: { title },
+        });
+        if (duplicate) {
+            throw new BadRequestException(
+                "Vinyl with this title already exists"
+            );
+        }
+        const numericPrice = Number(price);
+        if (isNaN(numericPrice)) {
+            throw new BadRequestException("Price must be a valid number");
+        }
+
+        const vinyl = this.vinylRepository.create({
+            title,
+            authorName,
+            price: numericPrice,
+            description,
+            image,
+        });
+
+        const savedVinyl = await this.vinylRepository.save(vinyl);
+        return new VinylDto(savedVinyl);
+    }
+
+    async updateVinyl(id: string, dto: UpdateVinylDto): Promise<VinylDto> {
+        const vinyl = await this.findOne(id);
+        if (!vinyl) throw new NotFoundException("Vinyl Not Found");
+
+        if (dto.title) vinyl.title = dto.title;
+        if (dto.description) vinyl.description = dto.description;
+        if (dto.price) vinyl.price = dto.price;
+        if (dto.image) vinyl.image = dto.image;
+        if (dto.authorName) vinyl.authorName = dto.authorName;
+
+        const updated = await this.vinylRepository.save(vinyl);
+
+        return new VinylDto(updated);
+    }
+
+    async deleteVinyl(id: string): Promise<{ message: string }> {
+        const vinyl = await this.findOne(id);
+        if (!vinyl) {
+            throw new NotFoundException("Vinyl Not Found");
+        }
+        await this.vinylRepository.remove(vinyl);
+
+        return { message: "Vinyl Removed Successfully" };
+    }
+}

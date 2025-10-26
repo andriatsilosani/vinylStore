@@ -7,8 +7,8 @@ import {
     UpdateDateColumn,
 } from "typeorm";
 
-@Entity("albums")
-export class AlbumEntity {
+@Entity("vinyls")
+export class VinylEntity {
     @PrimaryGeneratedColumn("uuid")
     id!: string;
 

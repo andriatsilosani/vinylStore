@@ -1,4 +1,4 @@
-export class CreateAlbumDto {
+export class CreateVinylDto {
     title!: string;
     authorName!: string;
     price!: number;

@@ -1,7 +1,7 @@
 import { IsString, IsOptional, MaxLength, IsNumber } from "class-validator";
 import { Type } from "class-transformer";
 
-export class UpdateAlbumDto {
+export class UpdateVinylDto {
     @IsString()
     @IsOptional()
     @MaxLength(100)

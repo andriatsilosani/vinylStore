@@ -1,0 +1,68 @@
+import {
+    Controller,
+    Get,
+    Post,
+    Patch,
+    Delete,
+    Param,
+    Body,
+    ParseIntPipe,
+    BadRequestException,
+    HttpCode,
+    HttpStatus,
+    Inject,
+    Put,
+} from "@nestjs/common";
+import { VinylEntity } from "../model/vinyl.entity";
+import { CreateVinylDto } from "../model/dto/createVinyl.dto";
+import { IVinylService } from "../service/interface/IVinylService.interface";
+import { VinylDto } from "../model/dto/vinyl.dto";
+import { UpdateVinylDto } from "../model/dto/updateVinyl.dto";
+
+@Controller("vinyls")
+export class VinylController {
+    constructor(
+        @Inject(IVinylService) private readonly vinylService: IVinylService
+    ) {}
+
+    @Get()
+    @HttpCode(HttpStatus.OK)
+    async getAll(): Promise<VinylDto[]> {
+        return this.vinylService.findAll();
+    }
+
+    @Get(":id")
+    @HttpCode(HttpStatus.OK)
+    async getOne(@Param("id") id: string): Promise<VinylDto> {
+        return this.vinylService.findOne(id);
+    }
+
+    @Post()
+    @HttpCode(HttpStatus.CREATED)
+    async createVinyl(@Body() dto: CreateVinylDto): Promise<VinylDto> {
+        const vinyl = this.vinylService.createVinyl(dto);
+
+        return vinyl;
+    }
+
+    @Put(":id")
+    @HttpCode(HttpStatus.OK)
+    async updateVinyl(
+        @Param("id") id: string,
+        @Body() body: UpdateVinylDto
+    ): Promise<UpdateVinylDto> {
+        const { title, authorName, description, price, image } = body;
+        if (!title && !authorName && !description && !price && !image) {
+            throw new BadRequestException("At least one field is required");
+        }
+
+        const updatedVinyl = await this.vinylService.updateVinyl(id, body);
+        return updatedVinyl;
+    }
+
+    @Delete(":id")
+    @HttpCode(HttpStatus.OK)
+    async deleteVinyl(@Param("id") id: string): Promise<{ message: string }> {
+        return this.vinylService.deleteVinyl(id);
+    }
+}
