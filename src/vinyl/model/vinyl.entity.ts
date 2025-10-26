@@ -5,7 +5,10 @@ import {
     Column,
     CreateDateColumn,
     UpdateDateColumn,
+    ManyToOne,
+    JoinColumn,
 } from "typeorm";
+import { UserEntity } from "../../user/model/user.entity";
 
 @Entity("vinyls")
 export class VinylEntity {
@@ -26,6 +29,10 @@ export class VinylEntity {
 
     @Column({ nullable: true })
     image?: string;
+
+    @ManyToOne(() => UserEntity, (user) => user.vinyls, { onDelete: "CASCADE" })
+    @JoinColumn({ name: "ownerId" })
+    owner!: UserEntity;
 
     @Column({ type: "float", default: 0 })
     averageScore!: number;

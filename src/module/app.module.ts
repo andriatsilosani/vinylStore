@@ -3,6 +3,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { ConfigurationService } from "../config/service/config.service";
 import { ConfigurationModule } from "../config/module/config.module";
 import { VinylModule } from "../vinyl/module/vinyl.module";
+import { AuthModule } from "../auth/module/auth.module";
 
 @Module({
     imports: [
@@ -17,7 +18,7 @@ import { VinylModule } from "../vinyl/module/vinyl.module";
                 synchronize: true,
             }),
         }),
-        VinylModule,
+        VinylModule, AuthModule
     ],
 })
 export class AppModule {}
