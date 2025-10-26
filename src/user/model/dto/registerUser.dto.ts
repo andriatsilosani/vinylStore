@@ -21,7 +21,7 @@ export class RegisterUserDto {
 
     @IsString()
     @IsOptional()
-    profilePicture?: string;
+    avatar?: string;
 
     @IsEmail()
     @IsNotEmpty()

@@ -6,13 +6,14 @@ import {
     UpdateDateColumn,
     BeforeInsert,
     OneToMany,
-} from "typeorm";
-import bcrypt from "bcrypt";
-import { VinylEntity } from "../../vinyl/model/vinyl.entity";
+} from 'typeorm';
+import bcrypt from 'bcrypt';
+import crypto from 'crypto';
+import { VinylEntity } from '../../vinyl/model/vinyl.entity';
 
-@Entity("users")
+@Entity('users')
 export class UserEntity {
-    @PrimaryGeneratedColumn("uuid")
+    @PrimaryGeneratedColumn('uuid')
     id!: string;
 
     @Column({ length: 50 })
@@ -25,13 +26,16 @@ export class UserEntity {
     email!: string;
 
     @Column({ nullable: true })
-    profilePicture?: string;
+    avatar?: string;
+
+    @Column({ nullable: true, unique: true })
+    googleId?: string;
 
     @Column()
     password!: string;
 
-    @Column({ type: "enum", enum: ["client", "admin"], default: "client" })
-    role!: "client" | "admin";
+    @Column({ type: 'enum', enum: ['client', 'admin'], default: 'client' })
+    role!: 'client' | 'admin';
 
     @OneToMany(() => VinylEntity, (vinyl) => vinyl.owner, { cascade: true })
     vinyls!: VinylEntity[];
@@ -44,6 +48,11 @@ export class UserEntity {
 
     @BeforeInsert()
     async hashPassword() {
-        this.password = await bcrypt.hash(this.password, 10);
+        if (!this.password) {
+            const randomPassword = crypto.randomBytes(16).toString('hex');
+            this.password = await bcrypt.hash(randomPassword, 10);
+        } else {
+            this.password = await bcrypt.hash(this.password, 10);
+        }
     }
 }
