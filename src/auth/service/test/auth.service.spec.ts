@@ -11,17 +11,39 @@ import {
 } from '@nestjs/common';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { IGoogleUser } from '../../types/auth.type';
+import { JwtService } from '@nestjs/jwt';
 
 describe('AuthService', () => {
     let service: AuthService;
     let userRepository: jest.Mocked<Repository<UserEntity>>;
+    let jwtService: jest.Mocked<JwtService>;
+
+    const mockUser: UserEntity = {
+        id: 'uuid-123',
+        firstName: 'Andria',
+        lastName: 'Tsilosani',
+        email: 'andriatsilosani1@gmail.com',
+        password: 'hashedpassword',
+        role: 'client',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        avatar: 'https://lh3.googleusercontent.com/a/test',
+        googleId: '1234567890',
+        vinyls: [],
+        hashPassword: async () => {},
+    };
 
     beforeEach(async () => {
         userRepository = {
             findOne: jest.fn(),
             create: jest.fn(),
             save: jest.fn(),
-        } as any;
+        } as unknown as jest.Mocked<Repository<UserEntity>>;
+
+        jwtService = {
+            sign: jest.fn(),
+        } as unknown as jest.Mocked<JwtService>;
 
         const module: TestingModule = await Test.createTestingModule({
             providers: [
@@ -29,6 +51,10 @@ describe('AuthService', () => {
                 {
                     provide: getRepositoryToken(UserEntity),
                     useValue: userRepository,
+                },
+                {
+                    provide: JwtService,
+                    useValue: jwtService,
                 },
             ],
         }).compile();
@@ -158,6 +184,69 @@ describe('AuthService', () => {
                 message: 'You have been logged out successfully',
             });
             expect(service.isTokenBlacklisted('mock.jwt.token')).toBe(true);
+        });
+    });
+
+    describe('validateGoogleUser', () => {
+        const googleUser: IGoogleUser = {
+            googleId: '1234567890',
+            email: 'andriatsilosani1@gmail.com',
+            firstName: 'Andria',
+            lastName: 'Tsilosani',
+            avatar: 'https://lh3.googleusercontent.com/a/test',
+        };
+
+        it('should return existing user with token if found', async () => {
+            userRepository.findOne.mockResolvedValue(mockUser);
+            jwtService.sign.mockReturnValue('mock-jwt-token');
+
+            const result = await service.validateGoogleUser(googleUser);
+
+            expect(userRepository.findOne).toHaveBeenCalledWith({
+                where: { googleId: googleUser.googleId },
+            });
+
+            expect(jwtService.sign).toHaveBeenCalledWith({
+                sub: mockUser.id,
+                email: mockUser.email,
+                google: true,
+            });
+
+            expect(result).toEqual({
+                user: mockUser,
+                token: 'mock-jwt-token',
+            });
+        });
+
+        it('should create a new user if not found', async () => {
+            userRepository.findOne.mockResolvedValue(null);
+            userRepository.create.mockReturnValue(mockUser);
+            userRepository.save.mockResolvedValue(mockUser);
+            jwtService.sign.mockReturnValue('mock-jwt-token');
+
+            const result = await service.validateGoogleUser(googleUser);
+
+            expect(userRepository.create).toHaveBeenCalledWith({
+                firstName: googleUser.firstName,
+                lastName: googleUser.lastName,
+                email: googleUser.email,
+                avatar: googleUser.avatar,
+                googleId: googleUser.googleId,
+                role: 'client',
+            });
+
+            expect(result.token).toBe('mock-jwt-token');
+            expect(result.user).toEqual(mockUser);
+        });
+
+        it('should throw error if repository.save fails', async () => {
+            userRepository.findOne.mockResolvedValue(null);
+            userRepository.create.mockReturnValue(mockUser);
+            userRepository.save.mockRejectedValue(new Error('DB error'));
+
+            await expect(
+                service.validateGoogleUser(googleUser)
+            ).rejects.toThrow('DB error');
         });
     });
 });
