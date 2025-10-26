@@ -13,6 +13,10 @@
     "scripts": {
         "start": "ts-node src/handler/main.ts",
         "dev": "nodemon --watch src --ext ts,json --exec ts-node src/handler/main.ts",
+        "lint": "eslint .",
+        "prettier:check": "prettier . --check",
+        "format": "prettier . --write",
+        "build": "tsc -p tsconfig.json",
         "test": "jest --passWithNoTests --coverage",
         "test:watch": "jest --watch",
         "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/jest/bin/jest.js --runInBand",
