@@ -7,7 +7,7 @@ import {
     VerifyCallback,
 } from 'passport-google-oauth20';
 import { IAuthService } from '../service/interface/auth.interface';
-import { AuthResponseDto } from '../../user/model/dto/authResponse.dto';
+import { AuthResponseDto } from '../../user/model/dto/auth/authResponse.dto';
 import { IGoogleUser } from '../types/auth.type';
 
 @Injectable()

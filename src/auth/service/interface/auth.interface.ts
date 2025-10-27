@@ -1,6 +1,6 @@
-import { AuthResponseDto } from '../../../user/model/dto/authResponse.dto';
-import { LoginUserDto } from '../../../user/model/dto/loginUser.dto';
-import { RegisterUserDto } from '../../../user/model/dto/registerUser.dto';
+import { AuthResponseDto } from '../../../user/model/dto/auth/authResponse.dto';
+import { LoginUserDto } from '../../../user/model/dto/auth/loginUser.dto';
+import { RegisterUserDto } from '../../../user/model/dto/auth/registerUser.dto';
 import { UserEntity } from '../../../user/model/user.entity';
 import { IGoogleUser } from '../../types/auth.type';
 

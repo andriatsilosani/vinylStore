@@ -4,9 +4,10 @@ import {
     IsNotEmpty,
     IsOptional,
     IsString,
+    IsUrl,
     MaxLength,
     MinLength,
-} from "class-validator";
+} from 'class-validator';
 
 export class RegisterUserDto {
     @IsString()
@@ -21,6 +22,7 @@ export class RegisterUserDto {
 
     @IsString()
     @IsOptional()
+    @IsUrl({}, { message: 'Avatar must be a valid URL' })
     avatar?: string;
 
     @IsEmail()

@@ -6,10 +6,13 @@ import {
     UpdateDateColumn,
     BeforeInsert,
     OneToMany,
+    ManyToMany,
+    JoinTable,
 } from 'typeorm';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import { VinylEntity } from '../../vinyl/model/vinyl.entity';
+import { ReviewEntity } from '../../review/model/review.entity';
 
 @Entity('users')
 export class UserEntity {
@@ -39,6 +42,17 @@ export class UserEntity {
 
     @OneToMany(() => VinylEntity, (vinyl) => vinyl.owner, { cascade: true })
     vinyls!: VinylEntity[];
+
+    @OneToMany(() => ReviewEntity, (review) => review.user, { cascade: true })
+    reviews!: ReviewEntity[];
+
+    @ManyToMany(() => VinylEntity)
+    @JoinTable({
+        name: 'purchased_vinyls',
+        joinColumn: { name: 'userId', referencedColumnName: 'id' },
+        inverseJoinColumn: { name: 'vinylId', referencedColumnName: 'id' },
+    })
+    purchasedVinyls!: VinylEntity[];
 
     @CreateDateColumn()
     createdAt!: Date;

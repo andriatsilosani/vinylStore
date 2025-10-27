@@ -1,6 +1,6 @@
 import { Repository } from 'typeorm';
 import jwt from 'jsonwebtoken';
-import { RegisterUserDto } from '../../user/model/dto/registerUser.dto';
+import { RegisterUserDto } from '../../user/model/dto/auth/registerUser.dto';
 import { UserEntity } from '../../user/model/user.entity';
 import {
     BadRequestException,
@@ -12,12 +12,12 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcrypt';
-import { LoginUserDto } from '../../user/model/dto/loginUser.dto';
+import { LoginUserDto } from '../../user/model/dto/auth/loginUser.dto';
 import { IAuthService } from './interface/auth.interface';
 import { IGoogleUser } from '../types/auth.type';
 import { UserDto } from '../../user/model/dto/user.dto';
 import { JwtService } from '@nestjs/jwt';
-import { AuthResponseDto } from '../../user/model/dto/authResponse.dto';
+import { AuthResponseDto } from '../../user/model/dto/auth/authResponse.dto';
 
 @Injectable()
 export class AuthService extends IAuthService {
