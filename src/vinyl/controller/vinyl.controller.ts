@@ -19,6 +19,7 @@ import { IVinylService } from '../service/interface/IVinylService.interface';
 import { VinylDto } from '../model/dto/vinyl.dto';
 import { UpdateVinylDto } from '../model/dto/updateVinyl.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { VinylEntity } from '../model/vinyl.entity';
 
 @Controller('vinyls')
 export class VinylController {
@@ -28,7 +29,7 @@ export class VinylController {
 
     @Get()
     @HttpCode(HttpStatus.OK)
-    async getAll(): Promise<VinylDto[]> {
+    async getAll(): Promise<VinylEntity[]> {
         return this.vinylService.findAll();
     }
 
