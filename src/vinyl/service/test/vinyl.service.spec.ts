@@ -23,15 +23,18 @@ describe('VinylService', () => {
 
     const mockVinylEntity: VinylEntity = {
         id: 'uuid-123',
-        title: 'Abbey Road',
-        authorName: 'The Beatles',
-        description: 'Classic Beatles vinyl',
-        price: 29.99,
-        image: 'cover.jpg',
-        averageScore: 4.8,
+        title: 'Test Album',
+        authorName: 'Test Author',
+        description: 'Some desc',
+        price: 10.99,
+        image: 'img.png',
+        averageScore: 4.5,
         createdAt: new Date(),
-        owner: mockUser as UserEntity,
-    };
+        owner: mockUser,
+        reviews: [],             
+        purchasedBy: [],         
+      } as unknown as VinylEntity;
+      
 
     beforeEach(async () => {
         const mockRepo = {

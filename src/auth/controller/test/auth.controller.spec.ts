@@ -46,7 +46,6 @@ describe('AuthController', () => {
         jest.clearAllMocks();
     });
 
-    // ------------------------------------------------------------
     describe('registerUser', () => {
         it('should register a new user successfully', async () => {
             const dto: RegisterUserDto = {
@@ -58,17 +57,19 @@ describe('AuthController', () => {
 
             const savedUser: UserEntity = {
                 id: 'uuid-1',
-                firstName: 'Andria',
-                lastName: 'Tsilosani',
-                email: 'andria@example.com',
-                password: 'hashedpassword',
+                firstName: 'John',
+                lastName: 'Doe',
+                email: 'john@example.com',
+                password: 'hashedpw',
+                role: 'client',
                 createdAt: new Date(),
                 updatedAt: new Date(),
-                role: 'client',
                 vinyls: [],
+                reviews: [],
+                purchasedVinyls: [],
                 avatar: undefined,
                 hashPassword: async () => {},
-            };
+            } as unknown as UserEntity;
 
             mockAuthService.registerUser.mockResolvedValue(savedUser);
 

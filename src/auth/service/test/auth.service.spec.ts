@@ -20,19 +20,21 @@ describe('AuthService', () => {
     let jwtService: jest.Mocked<JwtService>;
 
     const mockUser: UserEntity = {
-        id: 'uuid-123',
-        firstName: 'Andria',
-        lastName: 'Tsilosani',
-        email: 'andriatsilosani1@gmail.com',
-        password: 'hashedpassword',
+        id: '1',
+        firstName: 'John',
+        lastName: 'Doe',
+        email: 'john@example.com',
+        password: 'hashedpw',
         role: 'client',
         createdAt: new Date(),
         updatedAt: new Date(),
-        avatar: 'https://lh3.googleusercontent.com/a/test',
-        googleId: '1234567890',
+        avatar: 'avatar.png',
+        googleId: 'google-id',
         vinyls: [],
+        reviews: [],
+        purchasedVinyls: [],
         hashPassword: async () => {},
-    };
+    } as unknown as UserEntity;
 
     beforeEach(async () => {
         userRepository = {
