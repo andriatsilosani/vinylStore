@@ -6,6 +6,7 @@ import { VinylEntity } from '../model/vinyl.entity';
 import { IVinylService } from '../service/interface/IVinylService.interface';
 import { ReviewEntity } from '../../review/model/review.entity';
 import { AuthModule } from '../../auth/module/auth.module';
+import { VinylRepository } from '../repository/vinyl.repository';
 
 @Module({
     imports: [
@@ -14,12 +15,13 @@ import { AuthModule } from '../../auth/module/auth.module';
     ],
     controllers: [VinylController],
     providers: [
+        VinylRepository,
         {
             provide: IVinylService,
             useClass: VinylService,
         },
         VinylService,
     ],
-    exports: [VinylService, IVinylService, TypeOrmModule],
+    exports: [VinylService, IVinylService, VinylRepository],
 })
 export class VinylModule {}

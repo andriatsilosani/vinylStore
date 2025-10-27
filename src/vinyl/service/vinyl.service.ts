@@ -10,18 +10,17 @@ import { IVinylService } from './interface/IVinylService.interface';
 import { CreateVinylDto } from '../model/dto/createVinyl.dto';
 import { VinylDto } from '../model/dto/vinyl.dto';
 import { UpdateVinylDto } from '../model/dto/updateVinyl.dto';
+import { VinylRepository } from '../repository/vinyl.repository';
 
 @Injectable()
 export class VinylService extends IVinylService {
-    constructor(
-        @InjectRepository(VinylEntity)
-        private readonly vinylRepository: Repository<VinylEntity>
-    ) {
+    constructor(private readonly vinylRepository: VinylRepository) {
         super();
     }
 
     async findAll(): Promise<VinylEntity[]> {
-        return this.vinylRepository.find();
+        const vinyls = await this.vinylRepository.findAllWithFirstReview();
+        return vinyls.map((v: any) => new VinylDto(v));
     }
 
     async findOne(id: string): Promise<VinylEntity> {

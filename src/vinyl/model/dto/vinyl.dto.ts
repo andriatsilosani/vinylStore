@@ -7,30 +7,33 @@ export class VinylDto {
     description?: string;
     price!: number;
     image?: string;
-    owner?: {
-        firstName: string;
-        lastName: string;
-        email: string;
-    };
     averageScore!: number;
     createdAt!: Date;
+    review?: {
+        firstReviewComment?: string | null;
+        firstReviewUser?: string | null;
+    };
 
-    constructor(vinyl: VinylEntity) {
+    constructor(
+        vinyl: VinylEntity & {
+            firstReviewComment?: string | null;
+            firstReviewUser?: string | null;
+        }
+    ) {
         this.title = vinyl.title;
         this.authorName = vinyl.authorName;
         this.description = vinyl.description;
         this.price = vinyl.price;
         this.image = vinyl.image;
-        if (vinyl.owner) {
-            this.owner = {
-                firstName: vinyl.owner.firstName ?? '',
-                lastName: vinyl.owner.lastName ?? '',
-                email: vinyl.owner.email ?? '',
-            };
-        }
         this.averageScore = vinyl.averageScore
             ? parseFloat(vinyl.averageScore.toFixed(1))
             : 0;
         this.createdAt = vinyl.createdAt;
+        this.review = {
+            firstReviewComment:
+                vinyl.firstReviewComment ?? 'The vinyl is not reviewed',
+            firstReviewUser:
+                vinyl.firstReviewUser ?? 'The vinyl is not reviewed',
+        };
     }
 }
