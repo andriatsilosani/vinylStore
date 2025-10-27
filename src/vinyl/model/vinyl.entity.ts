@@ -41,12 +41,7 @@ export class VinylEntity {
     @OneToMany(() => ReviewEntity, (review) => review.vinyl, { cascade: true })
     reviews!: ReviewEntity[];
 
-    @ManyToMany(() => UserEntity)
-    @JoinTable({
-        name: 'purchased_vinyls',
-        joinColumn: { name: 'vinylId', referencedColumnName: 'id' },
-        inverseJoinColumn: { name: 'userId', referencedColumnName: 'id' },
-    })
+    @ManyToMany(() => UserEntity, (user) => user.purchasedVinyls)
     purchasedBy!: UserEntity[];
 
     @Column({ type: 'float', default: 0 })

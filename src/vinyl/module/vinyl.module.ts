@@ -5,9 +5,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { VinylEntity } from '../model/vinyl.entity';
 import { IVinylService } from '../service/interface/IVinylService.interface';
 import { ReviewEntity } from '../../review/model/review.entity';
+import { AuthModule } from '../../auth/module/auth.module';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([VinylEntity]), ReviewEntity],
+    imports: [
+        TypeOrmModule.forFeature([VinylEntity]),
+        ReviewEntity,
+        AuthModule,
+    ],
     providers: [
         VinylService,
         {

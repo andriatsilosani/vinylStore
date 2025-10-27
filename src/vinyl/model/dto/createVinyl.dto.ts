@@ -1,11 +1,12 @@
-import { Type } from "class-transformer";
+import { Type } from 'class-transformer';
 import {
     IsNotEmpty,
     IsNumber,
     IsOptional,
     IsString,
+    IsUUID,
     MaxLength,
-} from "class-validator";
+} from 'class-validator';
 
 export class CreateVinylDto {
     @IsString()
@@ -31,4 +32,8 @@ export class CreateVinylDto {
     @IsString()
     @IsOptional()
     image?: string;
+
+    @IsUUID()
+    @IsOptional()
+    ownerId?: string;
 }

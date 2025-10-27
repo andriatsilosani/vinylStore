@@ -18,6 +18,7 @@ import { IGoogleUser } from '../types/auth.type';
 import { UserDto } from '../../user/model/dto/user.dto';
 import { JwtService } from '@nestjs/jwt';
 import { AuthResponseDto } from '../../user/model/dto/auth/authResponse.dto';
+import { UserRole } from '../../user/types/user.type';
 
 @Injectable()
 export class AuthService extends IAuthService {
@@ -86,9 +87,13 @@ export class AuthService extends IAuthService {
             );
         }
 
-        const token = jwt.sign({ id: user.id, email: user.email }, secret, {
-            expiresIn: '7d',
-        });
+        const token = jwt.sign(
+            { id: user.id, email: user.email, role: user.role },
+            secret,
+            {
+                expiresIn: '7d',
+            }
+        );
         return { token };
     }
 
@@ -121,7 +126,7 @@ export class AuthService extends IAuthService {
                 firstName,
                 lastName,
                 avatar,
-                role: 'client',
+                role: UserRole.CLIENT,
             });
             await this.userRepository.save(user);
         } else if (!user.googleId) {

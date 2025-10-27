@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { IClientService } from '../service/interface/client.interface';
 import { User } from '../../../common/decorator/user.decorator';
-import { IUserTokenPayload } from '../../../common/types/jwt-auth.interface';
+import { IUserTokenPayload } from '../../../common/types/jwt-auth.type';
 import { UpdateUserDto } from '../../model/dto/user/updateUser.dto';
 
 @Controller('user')

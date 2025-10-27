@@ -2,7 +2,7 @@ import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import {
     IUserTokenPayload,
     AuthenticatedRequest,
-} from '../types/jwt-auth.interface';
+} from '../types/jwt-auth.type';
 import { UnauthorizedException } from '@nestjs/common';
 
 export const User = createParamDecorator(

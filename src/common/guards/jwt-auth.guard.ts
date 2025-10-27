@@ -5,13 +5,13 @@ import {
     Injectable,
     InternalServerErrorException,
     UnauthorizedException,
-} from "@nestjs/common";
-import { JwtService } from "@nestjs/jwt";
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import {
     AuthenticatedRequest,
     IUserTokenPayload,
-} from "../types/jwt-auth.interface";
-import { IAuthService } from "../../auth/service/interface/auth.interface";
+} from '../types/jwt-auth.type';
+import { IAuthService } from '../../auth/service/interface/auth.interface';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -21,7 +21,7 @@ export class JwtAuthGuard implements CanActivate {
     ) {
         if (!process.env.JWT_SECRET) {
             throw new InternalServerErrorException(
-                "JWT_SECRET environment variable is missing"
+                'JWT_SECRET environment variable is missing'
             );
         }
     }
@@ -34,20 +34,20 @@ export class JwtAuthGuard implements CanActivate {
 
         if (!token) {
             throw new UnauthorizedException(
-                "Missing or invalid authorization header"
+                'Missing or invalid authorization header'
             );
         }
 
         if (this.authService.isTokenBlacklisted(token)) {
             throw new UnauthorizedException(
-                "Token has been invalidated. Please log in again."
+                'Token has been invalidated. Please log in again.'
             );
         }
 
         try {
             const secret = process.env.JWT_SECRET;
             if (!secret) {
-                throw new InternalServerErrorException("jwt_secret not set");
+                throw new InternalServerErrorException('jwt_secret not set');
             }
 
             const payload = this.jwtService.verify<IUserTokenPayload>(token, {
@@ -60,7 +60,7 @@ export class JwtAuthGuard implements CanActivate {
                 throw error;
             }
 
-            throw new UnauthorizedException("Invalid or expired token");
+            throw new UnauthorizedException('Invalid or expired token');
         }
     }
 
@@ -72,10 +72,10 @@ export class JwtAuthGuard implements CanActivate {
             return null;
         }
 
-        const [type, token] = authHeader.split(" ");
+        const [type, token] = authHeader.split(' ');
 
         const validToken: string | null =
-            type === "Bearer" && typeof token === "string" ? token : null;
+            type === 'Bearer' && typeof token === 'string' ? token : null;
 
         return validToken;
     }
