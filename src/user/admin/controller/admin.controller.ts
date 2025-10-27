@@ -1,4 +1,5 @@
 import { Roles } from '../../../common/decorator/roles.decorator';
+import { AuthorOrAdminGuard } from '../../../common/guards/author-or-admin.guard';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../../common/guards/roles.guard';
 import { CreateVinylDto } from '../../../vinyl/model/dto/createVinyl.dto';
@@ -62,6 +63,7 @@ export class AdminController {
 
     @Delete('users/:id')
     @HttpCode(HttpStatus.OK)
+    @UseGuards(AuthorOrAdminGuard)
     async deleteUser(@Param('id') userId: string) {
         return this.adminService.deleteUser(userId);
     }

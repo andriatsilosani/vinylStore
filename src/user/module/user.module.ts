@@ -14,6 +14,7 @@ import { AdminService } from '../admin/service/admin.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { AdminController } from '../admin/controller/admin.controller';
+import { AuthorOrAdminGuard } from '../../common/guards/author-or-admin.guard';
 
 @Module({
     imports: [
@@ -35,6 +36,7 @@ import { AdminController } from '../admin/controller/admin.controller';
         },
         JwtAuthGuard,
         RolesGuard,
+        AuthorOrAdminGuard,
     ],
     controllers: [ClientController, AdminController],
     exports: [IClientService, IAdminService, TypeOrmModule],
