@@ -1,4 +1,4 @@
-import { UUID } from "crypto";
+import { UUID } from 'crypto';
 import {
     Entity,
     PrimaryGeneratedColumn,
@@ -7,12 +7,16 @@ import {
     UpdateDateColumn,
     ManyToOne,
     JoinColumn,
-} from "typeorm";
-import { UserEntity } from "../../user/model/user.entity";
+    OneToMany,
+    JoinTable,
+    ManyToMany,
+} from 'typeorm';
+import { UserEntity } from '../../user/model/user.entity';
+import { ReviewEntity } from '../../review/model/review.entity';
 
-@Entity("vinyls")
+@Entity('vinyls')
 export class VinylEntity {
-    @PrimaryGeneratedColumn("uuid")
+    @PrimaryGeneratedColumn('uuid')
     id!: string;
 
     @Column({ length: 100 })
@@ -21,20 +25,26 @@ export class VinylEntity {
     @Column({ length: 100 })
     authorName!: string;
 
-    @Column({ type: "text", nullable: true })
+    @Column({ type: 'text', nullable: true })
     description?: string;
 
-    @Column({ type: "decimal", precision: 10, scale: 2 })
+    @Column({ type: 'decimal', precision: 10, scale: 2 })
     price!: number;
 
     @Column({ nullable: true })
     image?: string;
 
-    @ManyToOne(() => UserEntity, (user) => user.vinyls, { onDelete: "CASCADE" })
-    @JoinColumn({ name: "ownerId" })
+    @ManyToOne(() => UserEntity, (user) => user.vinyls, { onDelete: 'CASCADE' })
+    @JoinColumn({ name: 'ownerId' })
     owner!: UserEntity;
 
-    @Column({ type: "float", default: 0 })
+    @OneToMany(() => ReviewEntity, (review) => review.vinyl, { cascade: true })
+    reviews!: ReviewEntity[];
+
+    @ManyToMany(() => UserEntity, (user) => user.purchasedVinyls)
+    purchasedBy!: UserEntity[];
+
+    @Column({ type: 'float', default: 0 })
     averageScore!: number;
 
     @CreateDateColumn()

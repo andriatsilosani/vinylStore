@@ -11,13 +11,13 @@ import {
     UseGuards,
 } from '@nestjs/common';
 import { IAuthService } from '../service/interface/auth.interface';
-import { RegisterUserDto } from '../../user/model/dto/registerUser.dto';
+import { RegisterUserDto } from '../../user/model/dto/auth/registerUser.dto';
 import { UserDto } from '../../user/model/dto/user.dto';
-import { LoginUserDto } from '../../user/model/dto/loginUser.dto';
+import { LoginUserDto } from '../../user/model/dto/auth/loginUser.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { Request } from 'express';
 import { AuthGuard } from '@nestjs/passport';
-import { AuthResponseDto } from '../../user/model/dto/authResponse.dto';
+import { AuthResponseDto } from '../../user/model/dto/auth/authResponse.dto';
 import { IGoogleUser } from '../types/auth.type';
 
 @Controller('auth')

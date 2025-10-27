@@ -1,8 +1,11 @@
+import { UserRole } from '../../user/types/user.type';
+
 export interface IUserTokenPayload {
     id: string;
     email: string;
     firstName?: string;
     lastName?: string;
+    role: UserRole;
     iat?: number;
     exp?: number;
 }

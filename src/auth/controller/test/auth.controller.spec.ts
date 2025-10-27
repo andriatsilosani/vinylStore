@@ -3,8 +3,8 @@ import { AuthController } from '../auth.controller';
 import { IAuthService } from '../../service/interface/auth.interface';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { UnauthorizedException } from '@nestjs/common';
-import { RegisterUserDto } from '../../../user/model/dto/registerUser.dto';
-import { LoginUserDto } from '../../../user/model/dto/loginUser.dto';
+import { RegisterUserDto } from '../../../user/model/dto/auth/registerUser.dto';
+import { LoginUserDto } from '../../../user/model/dto/auth/loginUser.dto';
 import { UserDto } from '../../../user/model/dto/user.dto';
 import { UserEntity } from '../../../user/model/user.entity';
 import { Request } from 'express';
@@ -46,7 +46,6 @@ describe('AuthController', () => {
         jest.clearAllMocks();
     });
 
-    // ------------------------------------------------------------
     describe('registerUser', () => {
         it('should register a new user successfully', async () => {
             const dto: RegisterUserDto = {
@@ -58,17 +57,19 @@ describe('AuthController', () => {
 
             const savedUser: UserEntity = {
                 id: 'uuid-1',
-                firstName: 'Andria',
-                lastName: 'Tsilosani',
-                email: 'andria@example.com',
-                password: 'hashedpassword',
+                firstName: 'John',
+                lastName: 'Doe',
+                email: 'john@example.com',
+                password: 'hashedpw',
+                role: 'client',
                 createdAt: new Date(),
                 updatedAt: new Date(),
-                role: 'client',
                 vinyls: [],
+                reviews: [],
+                purchasedVinyls: [],
                 avatar: undefined,
                 hashPassword: async () => {},
-            };
+            } as unknown as UserEntity;
 
             mockAuthService.registerUser.mockResolvedValue(savedUser);
 

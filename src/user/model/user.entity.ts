@@ -6,10 +6,14 @@ import {
     UpdateDateColumn,
     BeforeInsert,
     OneToMany,
+    ManyToMany,
+    JoinTable,
 } from 'typeorm';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import { VinylEntity } from '../../vinyl/model/vinyl.entity';
+import { ReviewEntity } from '../../review/model/review.entity';
+import { UserRole } from '../types/user.type';
 
 @Entity('users')
 export class UserEntity {
@@ -34,11 +38,22 @@ export class UserEntity {
     @Column()
     password!: string;
 
-    @Column({ type: 'enum', enum: ['client', 'admin'], default: 'client' })
-    role!: 'client' | 'admin';
+    @Column({ type: 'enum', enum: UserRole, default: 'client' })
+    role!: UserRole;
 
     @OneToMany(() => VinylEntity, (vinyl) => vinyl.owner, { cascade: true })
     vinyls!: VinylEntity[];
+
+    @OneToMany(() => ReviewEntity, (review) => review.user, { cascade: true })
+    reviews!: ReviewEntity[];
+
+    @ManyToMany(() => VinylEntity, (vinyl) => vinyl.purchasedBy)
+    @JoinTable({
+        name: 'purchased_vinyls',
+        joinColumn: { name: 'userId', referencedColumnName: 'id' },
+        inverseJoinColumn: { name: 'vinylId', referencedColumnName: 'id' },
+    })
+    purchasedVinyls!: VinylEntity[];
 
     @CreateDateColumn()
     createdAt!: Date;
