@@ -1,4 +1,5 @@
-import { VinylEntity } from "../vinyl.entity";
+import { UserEntity } from '../../../user/model/user.entity';
+import { VinylEntity } from '../vinyl.entity';
 
 export class VinylDto {
     title!: string;
@@ -6,6 +7,11 @@ export class VinylDto {
     description?: string;
     price!: number;
     image?: string;
+    owner?: {
+        firstName: string;
+        lastName: string;
+        email: string;
+    };
     averageScore!: number;
     createdAt!: Date;
 
@@ -15,7 +21,16 @@ export class VinylDto {
         this.description = vinyl.description;
         this.price = vinyl.price;
         this.image = vinyl.image;
-        this.averageScore = vinyl.averageScore;
+        if (vinyl.owner) {
+            this.owner = {
+                firstName: vinyl.owner.firstName ?? '',
+                lastName: vinyl.owner.lastName ?? '',
+                email: vinyl.owner.email ?? '',
+            };
+        }
+        this.averageScore = vinyl.averageScore
+            ? parseFloat(vinyl.averageScore.toFixed(1))
+            : 0;
         this.createdAt = vinyl.createdAt;
     }
 }

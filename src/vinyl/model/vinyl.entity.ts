@@ -34,7 +34,9 @@ export class VinylEntity {
     @Column({ nullable: true })
     image?: string;
 
-    @ManyToOne(() => UserEntity, (user) => user.vinyls, { onDelete: 'CASCADE' })
+    @ManyToOne(() => UserEntity, (user) => user.ownedVinyls, {
+        onDelete: 'CASCADE',
+    })
     @JoinColumn({ name: 'ownerId' })
     owner!: UserEntity;
 

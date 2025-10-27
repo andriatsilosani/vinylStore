@@ -42,7 +42,7 @@ export class UserEntity {
     role!: UserRole;
 
     @OneToMany(() => VinylEntity, (vinyl) => vinyl.owner, { cascade: true })
-    vinyls!: VinylEntity[];
+    ownedVinyls!: VinylEntity[];
 
     @OneToMany(() => ReviewEntity, (review) => review.user, { cascade: true })
     reviews!: ReviewEntity[];

@@ -2,14 +2,14 @@ import {
     BadRequestException,
     Injectable,
     NotFoundException,
-} from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Not, Repository } from "typeorm";
-import { VinylEntity } from "../model/vinyl.entity";
-import { IVinylService } from "./interface/IVinylService.interface";
-import { CreateVinylDto } from "../model/dto/createVinyl.dto";
-import { VinylDto } from "../model/dto/vinyl.dto";
-import { UpdateVinylDto } from "../model/dto/updateVinyl.dto";
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Not, Repository } from 'typeorm';
+import { VinylEntity } from '../model/vinyl.entity';
+import { IVinylService } from './interface/IVinylService.interface';
+import { CreateVinylDto } from '../model/dto/createVinyl.dto';
+import { VinylDto } from '../model/dto/vinyl.dto';
+import { UpdateVinylDto } from '../model/dto/updateVinyl.dto';
 
 @Injectable()
 export class VinylService extends IVinylService {
@@ -37,7 +37,7 @@ export class VinylService extends IVinylService {
             const { title, authorName, price, description, image } = dto;
 
             if (!title?.trim() || !authorName || !price) {
-                throw new BadRequestException("Missing Required Fields");
+                throw new BadRequestException('Missing Required Fields');
             }
 
             const duplicate = await this.vinylRepository.findOne({
@@ -45,13 +45,13 @@ export class VinylService extends IVinylService {
             });
             if (duplicate) {
                 throw new BadRequestException(
-                    "Vinyl with this title already exists"
+                    'Vinyl with this title already exists'
                 );
             }
 
             const numericPrice = Number(price);
             if (isNaN(numericPrice)) {
-                throw new BadRequestException("Price must be a valid number");
+                throw new BadRequestException('Price must be a valid number');
             }
 
             const vinyl = this.vinylRepository.create({
@@ -65,10 +65,10 @@ export class VinylService extends IVinylService {
             const savedVinyl = await this.vinylRepository.save(vinyl);
             return new VinylDto(savedVinyl);
         } catch (error: any) {
-            console.error("Error creating vinyl:", error.message);
-            if (error.code === "23505") {
+            console.error('Error creating vinyl:', error.message);
+            if (error.code === '23505') {
                 throw new BadRequestException(
-                    "A vinyl with this title already exists"
+                    'A vinyl with this title already exists'
                 );
             }
             throw error;
@@ -77,7 +77,7 @@ export class VinylService extends IVinylService {
 
     async updateVinyl(id: string, dto: UpdateVinylDto): Promise<VinylDto> {
         const vinyl = await this.findOne(id);
-        if (!vinyl) throw new NotFoundException("Vinyl Not Found");
+        if (!vinyl) throw new NotFoundException('Vinyl Not Found');
 
         if (dto.title) vinyl.title = dto.title;
         if (dto.description) vinyl.description = dto.description;
@@ -93,10 +93,10 @@ export class VinylService extends IVinylService {
     async deleteVinyl(id: string): Promise<{ message: string }> {
         const vinyl = await this.findOne(id);
         if (!vinyl) {
-            throw new NotFoundException("Vinyl Not Found");
+            throw new NotFoundException('Vinyl Not Found');
         }
         await this.vinylRepository.remove(vinyl);
 
-        return { message: "Vinyl Removed Successfully" };
+        return { message: 'Vinyl Removed Successfully' };
     }
 }

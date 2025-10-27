@@ -14,7 +14,6 @@ import {
     Put,
     UseGuards,
 } from '@nestjs/common';
-import { VinylEntity } from '../model/vinyl.entity';
 import { CreateVinylDto } from '../model/dto/createVinyl.dto';
 import { IVinylService } from '../service/interface/IVinylService.interface';
 import { VinylDto } from '../model/dto/vinyl.dto';
