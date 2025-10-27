@@ -26,8 +26,7 @@ export class AdminService extends IAdminService {
 
     async createVinyl(dto: CreateVinylDto): Promise<VinylDto> {
         try {
-            const { title, authorName, price, description, image, ownerId } =
-                dto;
+            const { title, authorName, price, description, image } = dto;
 
             if (!title?.trim() || !authorName || !price) {
                 throw new BadRequestException('Missing Required Fields');
@@ -53,7 +52,6 @@ export class AdminService extends IAdminService {
                 price: numericPrice,
                 description,
                 image,
-                ...(ownerId ? { owner: { id: ownerId } } : {}),
             });
 
             const savedVinyl = await this.vinylRepository.save(vinyl);

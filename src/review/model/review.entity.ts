@@ -4,6 +4,7 @@ import {
     Column,
     CreateDateColumn,
     ManyToOne,
+    JoinColumn,
 } from 'typeorm';
 import { UserEntity } from '../../user/model/user.entity';
 import { VinylEntity } from '../../vinyl/model/vinyl.entity';
@@ -13,10 +14,10 @@ export class ReviewEntity {
     @PrimaryGeneratedColumn('uuid')
     id!: string;
 
-    @Column({ type: 'text' })
-    comment!: string;
+    @Column({ type: 'text', nullable: true })
+    comment?: string;
 
-    @Column({ type: 'int', default: 0 })
+    @Column({ type: 'float', default: 0 })
     score!: number;
 
     @ManyToOne(() => UserEntity, (user) => user.reviews, {
@@ -27,6 +28,7 @@ export class ReviewEntity {
     @ManyToOne(() => VinylEntity, (vinyl) => vinyl.reviews, {
         onDelete: 'CASCADE',
     })
+    @JoinColumn({ name: 'vinylId' })
     vinyl!: VinylEntity;
 
     @CreateDateColumn()

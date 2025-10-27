@@ -14,7 +14,6 @@ import { AdminService } from '../admin/service/admin.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { AdminController } from '../admin/controller/admin.controller';
-import { JwtModule } from '@nestjs/jwt';
 
 @Module({
     imports: [
@@ -38,6 +37,6 @@ import { JwtModule } from '@nestjs/jwt';
         RolesGuard,
     ],
     controllers: [ClientController, AdminController],
-    exports: [IClientService, IAdminService],
+    exports: [IClientService, IAdminService, TypeOrmModule],
 })
 export class UserModule {}

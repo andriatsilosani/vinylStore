@@ -1,0 +1,98 @@
+import { InjectRepository } from '@nestjs/typeorm';
+import {
+    ForbiddenException,
+    Injectable,
+    NotFoundException,
+} from '@nestjs/common';
+import { ReviewEntity } from '../model/review.entity';
+import { Repository } from 'typeorm';
+import { VinylEntity } from '../../vinyl/model/vinyl.entity';
+import { UserEntity } from '../../user/model/user.entity';
+import { CreateReviewDto } from '../model/dto/createReview.dto';
+import { ReviewDto } from '../model/dto/review.dto';
+import { IReviewService } from './interface/review.interface';
+import { UserRole } from '../../user/types/user.type';
+
+@Injectable()
+export class ReviewService extends IReviewService {
+    constructor(
+        @InjectRepository(ReviewEntity)
+        private readonly reviewRepository: Repository<ReviewEntity>,
+        @InjectRepository(VinylEntity)
+        private readonly vinylRepository: Repository<VinylEntity>,
+        @InjectRepository(UserEntity)
+        private readonly userRepository: Repository<UserEntity>
+    ) {
+        super();
+    }
+
+    async createReview(
+        userId: string,
+        dto: CreateReviewDto
+    ): Promise<ReviewDto> {
+        const user = await this.userRepository.findOne({
+            where: { id: userId },
+        });
+        const vinyl = await this.vinylRepository.findOne({
+            where: { id: dto.vinylId },
+            relations: ['reviews'],
+        });
+
+        if (!user || !vinyl) {
+            throw new NotFoundException('User or Vinyl not found');
+        }
+
+        const review = this.reviewRepository.create({
+            comment: dto.comment,
+            score: dto.score,
+            user,
+            vinyl,
+        });
+
+        const saved = await this.reviewRepository.save(review);
+
+        const reviews = await this.reviewRepository.find({
+            where: { vinyl: { id: dto.vinylId } }, 
+        });
+        vinyl.averageScore =
+            reviews.reduce((a, r) => a + r.score, 0) / reviews.length;
+        await this.vinylRepository.save(vinyl);
+
+        return new ReviewDto(saved);
+    }
+
+    async getReviews(vinylId: string): Promise<ReviewDto[]> {
+        const reviews = await this.reviewRepository.find({
+            where: { vinyl: { id: vinylId } },
+            relations: ['vinyl', 'vinyl.owner', 'user'],
+            order: { createdAt: 'DESC' },
+        });
+
+        return reviews.map((r) => new ReviewDto(r));
+    }
+
+    async deleteReview(
+        reviewId: string,
+        user: UserEntity
+    ): Promise<{ message: string }> {
+        const review = await this.reviewRepository.findOne({
+            where: { id: reviewId },
+            relations: ['user'],
+        });
+
+        if (!review) {
+            throw new NotFoundException('Review not found');
+        }
+
+        const isAuthor = review.user.id === user.id;
+        const isAdmin = user.role === UserRole.ADMIN;
+
+        if (!isAuthor && !isAdmin) {
+            throw new ForbiddenException('You cannot delete this review');
+        }
+
+        await this.reviewRepository.remove(review);
+
+        return { message: 'Review deleted successfully' };
+    }
+}

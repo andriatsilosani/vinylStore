@@ -9,18 +9,17 @@ import { AuthModule } from '../../auth/module/auth.module';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([VinylEntity]),
-        ReviewEntity,
+        TypeOrmModule.forFeature([VinylEntity, ReviewEntity]),
         AuthModule,
     ],
+    controllers: [VinylController],
     providers: [
-        VinylService,
         {
             provide: IVinylService,
             useClass: VinylService,
         },
+        VinylService,
     ],
-    controllers: [VinylController],
-    exports: [VinylService],
+    exports: [VinylService, IVinylService, TypeOrmModule],
 })
 export class VinylModule {}
