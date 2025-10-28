@@ -1,17 +1,18 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { VinylService } from '../vinyl.service';
 import { VinylEntity } from '../../model/vinyl.entity';
-import { Repository } from 'typeorm';
-import { getRepositoryToken } from '@nestjs/typeorm';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { CreateVinylDto } from '../../model/dto/createVinyl.dto';
 import { UpdateVinylDto } from '../../model/dto/updateVinyl.dto';
 import { VinylDto } from '../../model/dto/vinyl.dto';
 import { UserEntity } from '../../../user/model/user.entity';
+import { ILogService } from '../../../log/service/interface/log.interface';
+import { VinylRepository } from '../../repository/vinyl.repository';
 
 describe('VinylService', () => {
     let service: VinylService;
-    let repository: jest.Mocked<Repository<VinylEntity>>;
+    let repository: jest.Mocked<VinylRepository>;
+    let logService: ILogService;
 
     const mockUser: Partial<UserEntity> = {
         id: 'user-123',
@@ -31,10 +32,14 @@ describe('VinylService', () => {
         averageScore: 4.5,
         createdAt: new Date(),
         owner: mockUser,
-        reviews: [],             
-        purchasedBy: [],         
-      } as unknown as VinylEntity;
-      
+        reviews: [],
+        purchasedBy: [],
+    } as unknown as VinylEntity;
+
+    const mockLogService = {
+        createLog: jest.fn().mockResolvedValue(undefined),
+        findAll: jest.fn().mockResolvedValue([]),
+    };
 
     beforeEach(async () => {
         const mockRepo = {
@@ -44,29 +49,35 @@ describe('VinylService', () => {
             create: jest.fn(),
             save: jest.fn(),
             remove: jest.fn(),
+            findAllWithFirstReview: jest.fn(), 
         };
 
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 VinylService,
                 {
-                    provide: getRepositoryToken(VinylEntity),
+                    provide: VinylRepository,
                     useValue: mockRepo,
+                },
+                {
+                    provide: ILogService,
+                    useValue: mockLogService,
                 },
             ],
         }).compile();
 
         service = module.get<VinylService>(VinylService);
-        repository = module.get(getRepositoryToken(VinylEntity));
+        repository = module.get(VinylRepository); 
+        logService = module.get<ILogService>(ILogService);
     });
 
     afterEach(() => jest.clearAllMocks());
 
     it('should return all vinyls', async () => {
-        repository.find.mockResolvedValue([mockVinylEntity]);
+        repository.findAllWithFirstReview.mockResolvedValue([mockVinylEntity]);
         const result = await service.findAll();
-        expect(result).toEqual([mockVinylEntity]);
-        expect(repository.find).toHaveBeenCalledTimes(1);
+        expect(result).toHaveLength(1);
+        expect(repository.findAllWithFirstReview).toHaveBeenCalledTimes(1);
     });
 
     it('should return one vinyl by id', async () => {
@@ -96,15 +107,21 @@ describe('VinylService', () => {
         repository.create.mockReturnValue(mockVinylEntity);
         repository.save.mockResolvedValue(mockVinylEntity);
 
-        const result = await service.createVinyl(dto);
+        const result = await service.createVinyl(dto, 'test-user-id');
         expect(result).toBeInstanceOf(VinylDto);
         expect(repository.create).toHaveBeenCalled();
         expect(repository.save).toHaveBeenCalled();
+        expect(logService.createLog).toHaveBeenCalledWith(
+            'Vinyl',
+            'create',
+            'test-user-id',
+            expect.any(Object)
+        );
     });
 
     it('should throw BadRequestException if missing required fields', async () => {
         const dto: any = { title: '', authorName: '', price: null };
-        await expect(service.createVinyl(dto)).rejects.toThrow(
+        await expect(service.createVinyl(dto, 'test-user-id')).rejects.toThrow(
             BadRequestException
         );
     });
@@ -116,7 +133,7 @@ describe('VinylService', () => {
             price: 29.99,
         };
         repository.findOne.mockResolvedValue(mockVinylEntity);
-        await expect(service.createVinyl(dto)).rejects.toThrow(
+        await expect(service.createVinyl(dto, 'test-user-id')).rejects.toThrow(
             BadRequestException
         );
     });
@@ -126,31 +143,47 @@ describe('VinylService', () => {
         repository.findOneBy.mockResolvedValue(mockVinylEntity);
         repository.save.mockResolvedValue({ ...mockVinylEntity, ...dto });
 
-        const result = await service.updateVinyl('uuid-123', dto);
+        const result = await service.updateVinyl(
+            'uuid-123',
+            dto,
+            'test-user-id'
+        );
         expect(result).toBeInstanceOf(VinylDto);
         expect(repository.save).toHaveBeenCalled();
+        expect(logService.createLog).toHaveBeenCalledWith(
+            'Vinyl',
+            'update',
+            'test-user-id',
+            expect.any(Object)
+        );
     });
 
     it('should throw NotFoundException when updating a missing vinyl', async () => {
         repository.findOneBy.mockResolvedValue(null);
-        await expect(service.updateVinyl('missing', {})).rejects.toThrow(
-            NotFoundException
-        );
+        await expect(
+            service.updateVinyl('missing', {}, 'test-user-id')
+        ).rejects.toThrow(NotFoundException);
     });
 
     it('should delete an vinyl and return confirmation message', async () => {
         repository.findOneBy.mockResolvedValue(mockVinylEntity);
         repository.remove.mockResolvedValue(mockVinylEntity);
 
-        const result = await service.deleteVinyl('uuid-123');
+        const result = await service.deleteVinyl('uuid-123', 'test-user-id');
         expect(result).toEqual({ message: 'Vinyl Removed Successfully' });
         expect(repository.remove).toHaveBeenCalledWith(mockVinylEntity);
+        expect(logService.createLog).toHaveBeenCalledWith(
+            'Vinyl',
+            'delete',
+            'test-user-id',
+            expect.any(Object)
+        );
     });
 
     it('should throw NotFoundException when deleting a missing vinyl', async () => {
         repository.findOneBy.mockResolvedValue(null);
-        await expect(service.deleteVinyl('missing')).rejects.toThrow(
-            NotFoundException
-        );
+        await expect(
+            service.deleteVinyl('missing', 'test-user-id')
+        ).rejects.toThrow(NotFoundException);
     });
 });

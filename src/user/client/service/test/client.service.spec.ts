@@ -6,8 +6,8 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { NotFoundException } from '@nestjs/common';
 import { UserDto } from '../../../model/dto/user.dto';
 import { UpdateUserDto } from '../../../model/dto/user/updateUser.dto';
+import { ILogService } from '../../../../log/service/interface/log.interface';
 
-// Utility: mock repository
 const mockUserRepository = () => ({
     findOne: jest.fn(),
     save: jest.fn(),
@@ -25,6 +25,13 @@ describe('ClientService', () => {
                 {
                     provide: getRepositoryToken(UserEntity),
                     useFactory: mockUserRepository,
+                },
+                {
+                    provide: ILogService,
+                    useValue: {
+                        createLog: jest.fn(),
+                        findAll: jest.fn(),
+                    },
                 },
             ],
         }).compile();

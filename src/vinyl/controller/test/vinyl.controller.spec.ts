@@ -7,7 +7,6 @@ import { UpdateVinylDto } from '../../model/dto/updateVinyl.dto';
 import { BadRequestException, ExecutionContext } from '@nestjs/common';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 
-// ✅ Mock JwtAuthGuard to bypass real authentication
 class MockJwtAuthGuard {
     canActivate(context: ExecutionContext) {
         return true;
@@ -45,7 +44,6 @@ describe('VinylController', () => {
             controllers: [VinylController],
             providers: [{ provide: IVinylService, useValue: mockVinylService }],
         })
-            // ✅ override JwtAuthGuard globally for this module
             .overrideGuard(JwtAuthGuard)
             .useClass(MockJwtAuthGuard)
             .compile();
@@ -75,31 +73,43 @@ describe('VinylController', () => {
             authorName: 'The Beatles',
             price: 29.99,
         };
-        const result = await controller.createVinyl(dto);
+
+        const result = await controller.createVinyl(dto, 'test-user-id');
         expect(result).toEqual(mockVinyl);
-        expect(service.createVinyl).toHaveBeenCalledWith(dto);
+        expect(service.createVinyl).toHaveBeenCalledWith(dto, 'test-user-id');
     });
 
     it('should update a vinyl', async () => {
         const id = 'uuid-123';
         const dto: UpdateVinylDto = { title: 'Updated Title' };
-        const result = await controller.updateVinyl(id, dto);
+
+        const result = await controller.updateVinyl(id, dto, 'test-user-id');
         expect(result.title).toBe('Updated Title');
-        expect(service.updateVinyl).toHaveBeenCalledWith(id, dto);
+        expect(service.updateVinyl).toHaveBeenCalledWith(
+            id,
+            dto,
+            'test-user-id'
+        );
     });
 
     it('should throw BadRequestException when no fields provided for update', async () => {
         const id = 'uuid-123';
         const dto: UpdateVinylDto = {};
-        await expect(controller.updateVinyl(id, dto)).rejects.toThrow(
-            BadRequestException
+
+        mockVinylService.updateVinyl.mockRejectedValueOnce(
+            new BadRequestException('No fields provided for update')
         );
+
+        await expect(
+            controller.updateVinyl(id, dto, 'test-user-id')
+        ).rejects.toThrow(BadRequestException);
     });
 
     it('should delete a vinyl', async () => {
         const id = 'uuid-123';
-        const result = await controller.deleteVinyl(id);
+
+        const result = await controller.deleteVinyl(id, 'test-user-id');
         expect(result).toEqual({ message: 'Vinyl deleted successfully' });
-        expect(service.deleteVinyl).toHaveBeenCalledWith(id);
+        expect(service.deleteVinyl).toHaveBeenCalledWith(id, 'test-user-id');
     });
 });

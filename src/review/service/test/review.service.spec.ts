@@ -8,6 +8,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { NotFoundException, ForbiddenException } from '@nestjs/common';
 import { CreateReviewDto } from '../../model/dto/createReview.dto';
 import { UserRole } from '../../../user/types/user.type';
+import { ILogService } from '../../../log/service/interface/log.interface';
 
 describe('ReviewService', () => {
     let service: ReviewService;
@@ -42,6 +43,13 @@ describe('ReviewService', () => {
                         findOne: jest.fn(),
                     },
                 },
+                {
+                    provide: ILogService, 
+                    useValue: {
+                      createLog: jest.fn(),
+                      findAll: jest.fn(),
+                    },
+                  },
             ],
         }).compile();
 

@@ -7,11 +7,13 @@ import { IVinylService } from '../service/interface/IVinylService.interface';
 import { ReviewEntity } from '../../review/model/review.entity';
 import { AuthModule } from '../../auth/module/auth.module';
 import { VinylRepository } from '../repository/vinyl.repository';
+import { LogModule } from '../../log/module/log.module';
 
 @Module({
     imports: [
         TypeOrmModule.forFeature([VinylEntity, ReviewEntity]),
         AuthModule,
+        LogModule,
     ],
     controllers: [VinylController],
     providers: [

@@ -1,6 +1,7 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import {
     ForbiddenException,
+    Inject,
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
@@ -12,6 +13,7 @@ import { CreateReviewDto } from '../model/dto/createReview.dto';
 import { ReviewDto } from '../model/dto/review.dto';
 import { IReviewService } from './interface/review.interface';
 import { UserRole } from '../../user/types/user.type';
+import { ILogService } from '../../log/service/interface/log.interface';
 
 @Injectable()
 export class ReviewService extends IReviewService {
@@ -21,7 +23,8 @@ export class ReviewService extends IReviewService {
         @InjectRepository(VinylEntity)
         private readonly vinylRepository: Repository<VinylEntity>,
         @InjectRepository(UserEntity)
-        private readonly userRepository: Repository<UserEntity>
+        private readonly userRepository: Repository<UserEntity>,
+        @Inject(ILogService) private readonly logService: ILogService
     ) {
         super();
     }
@@ -52,11 +55,16 @@ export class ReviewService extends IReviewService {
         const saved = await this.reviewRepository.save(review);
 
         const reviews = await this.reviewRepository.find({
-            where: { vinyl: { id: dto.vinylId } }, 
+            where: { vinyl: { id: dto.vinylId } },
         });
         vinyl.averageScore =
             reviews.reduce((a, r) => a + r.score, 0) / reviews.length;
         await this.vinylRepository.save(vinyl);
+
+        await this.logService.createLog('Review', 'create', userId, {
+            body: { ...dto },
+            result: { id: saved.id, vinylId: dto.vinylId, score: dto.score },
+        });
 
         return new ReviewDto(saved);
     }
@@ -92,6 +100,11 @@ export class ReviewService extends IReviewService {
         }
 
         await this.reviewRepository.remove(review);
+
+        await this.logService.createLog('Review', 'delete', user.id, {
+            params: { id: reviewId },
+            result: { message: 'Review deleted successfully' },
+        });
 
         return { message: 'Review deleted successfully' };
     }

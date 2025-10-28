@@ -15,6 +15,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { AdminController } from '../admin/controller/admin.controller';
 import { AuthorOrAdminGuard } from '../../common/guards/author-or-admin.guard';
+import { LogModule } from '../../log/module/log.module';
 
 @Module({
     imports: [
@@ -22,6 +23,7 @@ import { AuthorOrAdminGuard } from '../../common/guards/author-or-admin.guard';
         VinylModule,
         ReviewModule,
         AuthModule,
+        LogModule,
     ],
     providers: [
         ClientService,

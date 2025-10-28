@@ -7,6 +7,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { CreateVinylDto } from '../../../../vinyl/model/dto/createVinyl.dto';
 import { UpdateVinylDto } from '../../../../vinyl/model/dto/updateVinyl.dto';
+import { ILogService } from '../../../../log/service/interface/log.interface';
 
 const mockVinylRepository = () => ({
     findOne: jest.fn(),
@@ -38,6 +39,13 @@ describe('AdminService', () => {
                     provide: getRepositoryToken(UserEntity),
                     useFactory: mockUserRepository,
                 },
+                {
+                    provide: ILogService,
+                    useValue: {
+                        createLog: jest.fn(),
+                        findAll: jest.fn(),
+                    },
+                },
             ],
         }).compile();
 
@@ -53,9 +61,9 @@ describe('AdminService', () => {
                 authorName: '',
                 price: null,
             } as unknown as CreateVinylDto;
-            await expect(service.createVinyl(dto)).rejects.toThrow(
-                BadRequestException
-            );
+            await expect(
+                service.createVinyl(dto, 'test-admin-id')
+            ).rejects.toThrow(BadRequestException);
         });
 
         it('should throw if a vinyl with same title exists', async () => {
@@ -65,22 +73,28 @@ describe('AdminService', () => {
             } as VinylEntity);
 
             await expect(
-                service.createVinyl({
-                    title: 'Same',
-                    authorName: 'X',
-                    price: 10,
-                } as CreateVinylDto)
+                service.createVinyl(
+                    {
+                        title: 'Same',
+                        authorName: 'X',
+                        price: 10,
+                    } as CreateVinylDto,
+                    'test-admin-id'
+                )
             ).rejects.toThrow(BadRequestException);
         });
 
         it('should throw if price is not numeric', async () => {
             vinylRepository.findOne.mockResolvedValueOnce(null);
             await expect(
-                service.createVinyl({
-                    title: 'T',
-                    authorName: 'A',
-                    price: 'abc',
-                } as any)
+                service.createVinyl(
+                    {
+                        title: 'T',
+                        authorName: 'A',
+                        price: 'abc',
+                    } as any,
+                    'test-admin-id'
+                )
             ).rejects.toThrow(BadRequestException);
         });
 
@@ -100,7 +114,7 @@ describe('AdminService', () => {
                 ...dto,
             } as VinylEntity);
 
-            const result = await service.createVinyl(dto);
+            const result = await service.createVinyl(dto, 'test-admin-id');
             expect(result).toHaveProperty('title', 'OK');
             expect(vinylRepository.create).toHaveBeenCalled();
             expect(vinylRepository.save).toHaveBeenCalled();
@@ -111,7 +125,11 @@ describe('AdminService', () => {
         it('should throw NotFoundException if vinyl not found', async () => {
             vinylRepository.findOne.mockResolvedValueOnce(null);
             await expect(
-                service.updateVinyl('bad-id', {} as UpdateVinylDto)
+                service.updateVinyl(
+                    'bad-id',
+                    {} as UpdateVinylDto,
+                    'test-admin-id'
+                )
             ).rejects.toThrow(NotFoundException);
         });
 
@@ -123,7 +141,11 @@ describe('AdminService', () => {
                 title: 'New',
             });
 
-            const result = await service.updateVinyl('v1', { title: 'New' });
+            const result = await service.updateVinyl(
+                'v1',
+                { title: 'New' },
+                'test-admin-id'
+            );
             expect(result).toHaveProperty('title', 'New');
             expect(vinylRepository.save).toHaveBeenCalledWith({
                 ...vinyl,
@@ -135,9 +157,9 @@ describe('AdminService', () => {
     describe('deleteVinyl', () => {
         it('should throw NotFoundException if vinyl not found', async () => {
             vinylRepository.findOne.mockResolvedValueOnce(null);
-            await expect(service.deleteVinyl('not-found')).rejects.toThrow(
-                NotFoundException
-            );
+            await expect(
+                service.deleteVinyl('not-found', 'test-admin-id')
+            ).rejects.toThrow(NotFoundException);
         });
 
         it('should remove and return success message', async () => {
@@ -145,7 +167,7 @@ describe('AdminService', () => {
             vinylRepository.findOne.mockResolvedValueOnce(vinyl);
             vinylRepository.remove.mockResolvedValueOnce(vinyl);
 
-            const result = await service.deleteVinyl('v1');
+            const result = await service.deleteVinyl('v1', 'test-admin-id');
             expect(result).toEqual({ message: 'Vinyl Removed Successfully' });
             expect(vinylRepository.remove).toHaveBeenCalledWith(vinyl);
         });
@@ -170,9 +192,9 @@ describe('AdminService', () => {
     describe('deleteUser', () => {
         it('should throw NotFoundException if user not found', async () => {
             userRepository.findOne.mockResolvedValueOnce(null);
-            await expect(service.deleteUser('404')).rejects.toThrow(
-                NotFoundException
-            );
+            await expect(
+                service.deleteUser('404', 'test-admin-id')
+            ).rejects.toThrow(NotFoundException);
         });
 
         it('should remove user and return message', async () => {
@@ -180,7 +202,7 @@ describe('AdminService', () => {
             userRepository.findOne.mockResolvedValueOnce(user);
             userRepository.remove.mockResolvedValueOnce(user);
 
-            const result = await service.deleteUser('u1');
+            const result = await service.deleteUser('u1', 'test-admin-id');
             expect(result).toEqual({ message: 'Profile deleted successfully' });
             expect(userRepository.remove).toHaveBeenCalledWith(user);
         });
