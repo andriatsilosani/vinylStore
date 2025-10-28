@@ -1,5 +1,6 @@
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
-import axios, { AxiosResponse } from 'axios';
+import axios from 'axios';
+import type { AxiosResponse } from 'axios/index';
 import { ConfigurationService } from '../../config/service/config.service';
 import { IDiscogsService } from './interface/discogs.interface';
 import {
