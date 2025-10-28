@@ -2,7 +2,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, Min } from 'class-validator';
 
-export class PaginationDto {
+export class PaginationReviewDto {
     @ApiPropertyOptional({ example: 1, description: 'Page number (default 1)' })
     @Type(() => Number)
     @IsInt()
@@ -19,15 +19,6 @@ export class PaginationDto {
     @Min(1)
     @IsOptional()
     limit: number = 10;
-
-    @ApiPropertyOptional({
-        example: 'price',
-        enum: ['price', 'title', 'authorName'],
-        description: 'Field to sort by',
-    })
-    @IsOptional()
-    @IsIn(['price', 'title', 'authorName'])
-    sortBy?: 'price' | 'title' | 'authorName';
 
     @ApiPropertyOptional({
         example: 'ASC',

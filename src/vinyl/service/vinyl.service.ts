@@ -14,7 +14,7 @@ import { UpdateVinylDto } from '../model/dto/updateVinyl.dto';
 import { VinylRepository } from '../repository/vinyl.repository';
 import { ILogService } from '../../log/service/interface/log.interface';
 import { IPaginationResponse } from '../../common/types/pagination.interface';
-import { PaginationDto } from '../../common/dto/pagination.dto';
+import { PaginationVinylDto } from '../../common/dto/pagination-vinyl.dto';
 
 @Injectable()
 export class VinylService extends IVinylService {
@@ -26,7 +26,7 @@ export class VinylService extends IVinylService {
     }
 
     async findAll(
-        pagination: PaginationDto
+        pagination: PaginationVinylDto
     ): Promise<IPaginationResponse<VinylDto>> {
         const { page, limit, sortBy, order } = pagination;
         const [vinyls, total] = await this.vinylRepository.findAndCount({
@@ -159,7 +159,7 @@ export class VinylService extends IVinylService {
 
     async searchVinyls(
         query: string,
-        pagination: PaginationDto
+        pagination: PaginationVinylDto
     ): Promise<IPaginationResponse<VinylDto>> {
         const { page, limit, sortBy, order } = pagination;
 

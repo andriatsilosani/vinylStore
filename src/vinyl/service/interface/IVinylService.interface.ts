@@ -2,12 +2,12 @@ import { VinylEntity } from '../../model/vinyl.entity';
 import { VinylDto } from '../../model/dto/vinyl.dto';
 import { CreateVinylDto } from '../../model/dto/createVinyl.dto';
 import { UpdateVinylDto } from '../../model/dto/updateVinyl.dto';
-import { PaginationDto } from '../../../common/dto/pagination.dto';
+import { PaginationVinylDto } from '../../../common/dto/pagination-vinyl.dto';
 import { IPaginationResponse } from '../../../common/types/pagination.interface';
 
 export abstract class IVinylService {
     abstract findAll(
-        pagination: PaginationDto
+        pagination: PaginationVinylDto
     ): Promise<IPaginationResponse<VinylDto>>;
     abstract findOne(id: string): Promise<VinylEntity>;
     abstract createVinyl(
@@ -25,6 +25,6 @@ export abstract class IVinylService {
     ): Promise<{ message: string }>;
     abstract searchVinyls(
         query: string,
-        pagination: PaginationDto
+        pagination: PaginationVinylDto
     ): Promise<IPaginationResponse<VinylDto>>;
 }

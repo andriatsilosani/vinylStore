@@ -28,7 +28,7 @@ import {
     ApiTags,
 } from '@nestjs/swagger';
 import { IPaginationResponse } from '../../common/types/pagination.interface';
-import { PaginationDto } from '../../common/dto/pagination.dto';
+import { PaginationVinylDto } from '../../common/dto/pagination-vinyl.dto';
 
 @ApiTags('Vinyls')
 @Controller('vinyls')
@@ -54,7 +54,7 @@ export class VinylController {
     })
     async search(
         @Query('query') query: string,
-        @Query() pagination: PaginationDto
+        @Query() pagination: PaginationVinylDto
     ): Promise<IPaginationResponse<VinylDto>> {
         return this.vinylService.searchVinyls(query, pagination);
     }
@@ -68,7 +68,7 @@ export class VinylController {
         type: [VinylEntity],
     })
     async getAll(
-        @Query() pagination: PaginationDto
+        @Query() pagination: PaginationVinylDto
     ): Promise<IPaginationResponse<VinylDto>> {
         return this.vinylService.findAll(pagination);
     }

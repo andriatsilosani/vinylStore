@@ -14,6 +14,8 @@ import { ReviewDto } from '../model/dto/review.dto';
 import { IReviewService } from './interface/review.interface';
 import { UserRole } from '../../user/types/user.type';
 import { ILogService } from '../../log/service/interface/log.interface';
+import { IPaginationResponse } from '../../common/types/pagination.interface';
+import { PaginationReviewDto } from '../../common/dto/pagination-review.dto';
 
 @Injectable()
 export class ReviewService extends IReviewService {
@@ -69,14 +71,23 @@ export class ReviewService extends IReviewService {
         return new ReviewDto(saved);
     }
 
-    async getReviews(vinylId: string): Promise<ReviewDto[]> {
-        const reviews = await this.reviewRepository.find({
+    async getReviews(
+        vinylId: string,
+        pagination: PaginationReviewDto
+    ): Promise<IPaginationResponse<ReviewDto>> {
+        const { page = 1, limit = 10 } = pagination;
+
+        const [reviews, total] = await this.reviewRepository.findAndCount({
             where: { vinyl: { id: vinylId } },
-            relations: ['vinyl', 'vinyl.owner', 'user'],
+            relations: ['user', 'vinyl'],
             order: { createdAt: 'DESC' },
+            skip: (page - 1) * limit,
+            take: limit,
         });
 
-        return reviews.map((r) => new ReviewDto(r));
+        const items = reviews.map((r) => new ReviewDto(r));
+
+        return { items, total, page, limit };
     }
 
     async deleteReview(
