@@ -15,12 +15,14 @@ import { VinylRepository } from '../repository/vinyl.repository';
 import { ILogService } from '../../log/service/interface/log.interface';
 import { IPaginationResponse } from '../../common/types/pagination.interface';
 import { PaginationVinylDto } from '../../common/dto/pagination-vinyl.dto';
+import { TelegramService } from '../../telegram/service/telegram.service';
 
 @Injectable()
 export class VinylService extends IVinylService {
     constructor(
         private readonly vinylRepository: VinylRepository,
-        @Inject(ILogService) private readonly logService: ILogService
+        @Inject(ILogService) private readonly logService: ILogService,
+        private readonly telegramService: TelegramService
     ) {
         super();
     }
@@ -96,6 +98,13 @@ export class VinylService extends IVinylService {
             });
 
             const savedVinyl = await this.vinylRepository.save(vinyl);
+            const saved = await this.vinylRepository.save(vinyl);
+
+            await this.telegramService.postVinyl({
+                title: saved.title,
+                price: saved.price,
+                link: `http://localhost:3000/vinyl/${saved.id}`,
+            });
 
             await this.logService.createLog('Vinyl', 'create', userId, {
                 body: { ...dto },

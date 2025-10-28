@@ -10,6 +10,7 @@ import { LogModule } from '../log/module/log.module';
 import { EmailModule } from '../email/module/email.module';
 import { PaymentModule } from '../payment/module/payment.module';
 import { DiscogsModule } from '../discogs/module/discogs.module';
+import { TelegramModule } from '../telegram/module/telegram.module';
 
 @Module({
     imports: [
@@ -32,6 +33,7 @@ import { DiscogsModule } from '../discogs/module/discogs.module';
         EmailModule,
         PaymentModule,
         DiscogsModule,
+        TelegramModule,
     ],
 })
 export class AppModule {}

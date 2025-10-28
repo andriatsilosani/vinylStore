@@ -10,6 +10,7 @@ import { VinylRepository } from '../repository/vinyl.repository';
 import { LogModule } from '../../log/module/log.module';
 import { ConfigurationModule } from '../../config/module/config.module';
 import { DiscogsModule } from '../../discogs/module/discogs.module';
+import { TelegramModule } from '../../telegram/module/telegram.module';
 
 @Module({
     imports: [
@@ -17,7 +18,8 @@ import { DiscogsModule } from '../../discogs/module/discogs.module';
         AuthModule,
         LogModule,
         ConfigurationModule,
-        DiscogsModule
+        DiscogsModule,
+        TelegramModule,
     ],
     controllers: [VinylController],
     providers: [
