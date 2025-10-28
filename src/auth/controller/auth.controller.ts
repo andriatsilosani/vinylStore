@@ -19,6 +19,7 @@ import { Request } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 import { AuthResponseDto } from '../../user/model/dto/auth/authResponse.dto';
 import { IGoogleUser } from '../types/auth.type';
+import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @Controller('auth')
 export class AuthController {
@@ -28,6 +29,16 @@ export class AuthController {
 
     @Post('register')
     @HttpCode(HttpStatus.CREATED)
+    @ApiOperation({ summary: 'Register a new user' })
+    @ApiResponse({
+        status: HttpStatus.CREATED,
+        description: 'User registered successfully',
+        type: AuthResponseDto,
+    })
+    @ApiResponse({
+        status: HttpStatus.BAD_REQUEST,
+        description: 'Validation failed',
+    })
     async registerUser(@Body() body: RegisterUserDto) {
         const user = await this.authService.registerUser(body);
         return {
@@ -38,6 +49,16 @@ export class AuthController {
 
     @Post('login')
     @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'Authenticate an existing user' })
+    @ApiResponse({
+        status: HttpStatus.OK,
+        description: 'User authenticated successfully',
+        type: AuthResponseDto,
+    })
+    @ApiResponse({
+        status: HttpStatus.UNAUTHORIZED,
+        description: 'Invalid credentials',
+    })
     async loginUser(@Body() body: LoginUserDto) {
         const token = await this.authService.loginUser(body);
         return { message: 'Login successful', token };
@@ -45,6 +66,17 @@ export class AuthController {
 
     @UseGuards(JwtAuthGuard)
     @Post('logout')
+    @HttpCode(HttpStatus.OK)
+    @ApiBearerAuth()
+    @ApiOperation({ summary: 'Logout the authenticated user' })
+    @ApiResponse({
+        status: HttpStatus.OK,
+        description: 'User logged out successfully',
+    })
+    @ApiResponse({
+        status: HttpStatus.UNAUTHORIZED,
+        description: 'Missing or invalid token',
+    })
     logout(@Req() request: Request) {
         const token = request.headers.authorization?.split(' ')[1];
         if (!token) {
@@ -55,10 +87,27 @@ export class AuthController {
 
     @Get('google')
     @UseGuards(AuthGuard('google'))
+    @HttpCode(HttpStatus.FOUND)
+    @ApiOperation({ summary: 'Initiate Google OAuth login' })
+    @ApiResponse({
+        status: HttpStatus.FOUND,
+        description: 'Redirects user to Google login page',
+    })
     async googleAuth(): Promise<void> {}
 
     @Get('google/callback')
     @UseGuards(AuthGuard('google'))
+    @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'Handle Google OAuth callback' })
+    @ApiResponse({
+        status: HttpStatus.OK,
+        description: 'User authenticated via Google successfully',
+        type: AuthResponseDto,
+    })
+    @ApiResponse({
+        status: HttpStatus.UNAUTHORIZED,
+        description: 'Google authentication failed',
+    })
     async googleAuthRedirect(@Req() req: Request): Promise<AuthResponseDto> {
         const user = req.user as IGoogleUser;
 
