@@ -37,10 +37,10 @@ export class VinylController {
         @Inject(IVinylService) private readonly vinylService: IVinylService
     ) {}
 
-    @UseGuards(JwtAuthGuard)
     @Get('search')
     @HttpCode(HttpStatus.OK)
-    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth('access-token')
     @ApiOperation({
         summary: 'Search vinyl records (authenticated)',
         description:
@@ -92,7 +92,7 @@ export class VinylController {
     @Post()
     @HttpCode(HttpStatus.CREATED)
     @UseGuards(JwtAuthGuard)
-    @ApiBearerAuth()
+    @ApiBearerAuth('access-token')
     @ApiOperation({
         summary: 'Create a new vinyl record (requires authentication)',
     })
@@ -121,7 +121,7 @@ export class VinylController {
     @Put(':id')
     @HttpCode(HttpStatus.OK)
     @UseGuards(JwtAuthGuard)
-    @ApiBearerAuth()
+    @ApiBearerAuth('access-token')
     @ApiOperation({
         summary: 'Update a vinyl record (requires authentication)',
     })
@@ -163,7 +163,7 @@ export class VinylController {
     @Delete(':id')
     @HttpCode(HttpStatus.OK)
     @UseGuards(JwtAuthGuard)
-    @ApiBearerAuth()
+    @ApiBearerAuth('access-token')
     @ApiOperation({
         summary: 'Delete a vinyl record (requires authentication)',
     })

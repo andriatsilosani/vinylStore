@@ -32,9 +32,10 @@ export class PaymentController {
         private readonly paymentService: IPaymentService
     ) {}
 
-    @UseGuards(JwtAuthGuard)
-    @ApiBearerAuth()
+    
     @Post(':id/purchase')
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth('access-token')
     @HttpCode(HttpStatus.CREATED)
     @ApiOperation({ summary: 'Purchase a vinyl record using Stripe' })
     @ApiParam({ name: 'id', description: 'Vinyl ID', example: 'uuid-1234' })

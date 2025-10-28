@@ -19,7 +19,12 @@ import { Request } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 import { AuthResponseDto } from '../../user/model/dto/auth/authResponse.dto';
 import { IGoogleUser } from '../types/auth.type';
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+    ApiBearerAuth,
+    ApiOperation,
+    ApiResponse,
+    ApiTags,
+} from '@nestjs/swagger';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -65,10 +70,10 @@ export class AuthController {
         return { message: 'Login successful', token };
     }
 
-    @UseGuards(JwtAuthGuard)
     @Post('logout')
     @HttpCode(HttpStatus.OK)
-    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth('access-token')
     @ApiOperation({ summary: 'Logout the authenticated user' })
     @ApiResponse({
         status: HttpStatus.OK,

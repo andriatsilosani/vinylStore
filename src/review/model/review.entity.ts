@@ -27,10 +27,11 @@ export class ReviewEntity {
 
     @ManyToOne(() => VinylEntity, (vinyl) => vinyl.reviews, {
         onDelete: 'CASCADE',
+        eager: false,
     })
-    @JoinColumn({ name: 'vinylId' })
+    @JoinColumn({ name: 'vinylId', referencedColumnName: 'id' })
     vinyl!: VinylEntity;
-
+    
     @CreateDateColumn()
     createdAt!: Date;
 }
