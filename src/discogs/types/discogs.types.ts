@@ -1,3 +1,11 @@
+export interface DiscogsPagination {
+    items: number;
+    page: number;
+    pages: number;
+    per_page: number;
+    urls: Record<string, any>;
+}
+
 export interface DiscogsResult {
     id: number;
     title: string;
@@ -9,18 +17,9 @@ export interface DiscogsResult {
     artist?: string;
 }
 
-export interface DiscogsResponse {
-    results: DiscogsResult[];
-}
-
 export interface DiscogsSearchResponse {
-    results: {
-        id: number;
-        title: string;
-        cover_image?: string;
-        year?: number;
-        genre?: string[];
-    }[];
+    pagination: DiscogsPagination;
+    results: DiscogsResult[];
 }
 
 export interface DiscogsDetailsResponse {

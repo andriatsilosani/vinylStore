@@ -8,6 +8,7 @@ import { PaymentEntity } from '../../model/payment.entity';
 import { VinylEntity } from '../../../vinyl/model/vinyl.entity';
 import { UserEntity } from '../../../user/model/user.entity';
 import { IEmailService } from '../../../email/service/interface/email.interface';
+import { ConfigurationService } from '../../../config/service/config.service';
 
 jest.mock('stripe', () => {
     return jest.fn().mockImplementation(() => ({
@@ -46,6 +47,11 @@ describe('PaymentService', () => {
         currency: 'usd',
     };
 
+    const mockConfigService = {
+        getStripeSecretKey: jest.fn(() => 'sk_test_mock'),
+        getClientUrl: jest.fn(() => 'http://localhost:3000'),
+    };
+
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
@@ -76,6 +82,10 @@ describe('PaymentService', () => {
                     useValue: {
                         sendPaymentConfirmation: jest.fn(),
                     },
+                },
+                {
+                    provide: ConfigurationService, 
+                    useValue: mockConfigService,
                 },
             ],
         }).compile();

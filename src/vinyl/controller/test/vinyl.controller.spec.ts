@@ -55,7 +55,13 @@ describe('VinylController', () => {
     afterEach(() => jest.clearAllMocks());
 
     it('should return all vinyls', async () => {
-        const result = await controller.getAll();
+        const mockPagination = {
+            page: 1,
+            limit: 10,
+            sortBy: 'title' as 'title',
+            order: 'ASC' as 'ASC' | 'DESC',
+        };
+        const result = await controller.getAll(mockPagination);
         expect(result).toEqual([mockVinyl]);
         expect(service.findAll).toHaveBeenCalledTimes(1);
     });
