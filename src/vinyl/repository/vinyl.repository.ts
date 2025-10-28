@@ -35,6 +35,7 @@ export class VinylRepository extends Repository<VinylEntity> {
             ) AS "firstReviewUser"
           FROM vinyls v
           LEFT JOIN reviews r ON r."vinylId" = v.id
+          WHERE v."isSold" = false 
           GROUP BY v.id
           ORDER BY v.title ASC;
         `;

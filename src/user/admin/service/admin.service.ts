@@ -122,13 +122,16 @@ export class AdminService extends IAdminService {
 
     async getAllUsers(): Promise<UserDto[]> {
         const users = await this.userRepository.find({
-            relations: ['reviews'], //, 'purchasedVinyls'
+            relations: ['reviews', 'purchasedVinyls'],
         });
 
         return users.map((u) => new UserDto(u));
     }
 
-    async deleteUser(userId: string, adminId: string): Promise<{ message: string }> {
+    async deleteUser(
+        userId: string,
+        adminId: string
+    ): Promise<{ message: string }> {
         const user = await this.userRepository.findOne({
             where: { id: userId },
         });

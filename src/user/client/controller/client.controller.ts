@@ -22,12 +22,14 @@ import {
     ApiTags,
 } from '@nestjs/swagger';
 import { UserDto } from '../../model/dto/user.dto';
+import { VinylDto } from '../../../vinyl/model/dto/vinyl.dto';
 
 @ApiTags('User')
 @ApiBearerAuth()
 @Controller('user')
 @UseGuards(JwtAuthGuard)
 export class ClientController {
+    userService: any;
     constructor(
         @Inject(IClientService) private readonly clientService: IClientService
     ) {}
@@ -84,5 +86,21 @@ export class ClientController {
     @HttpCode(HttpStatus.OK)
     async deleteProfile(@User('id') userId: string) {
         return this.clientService.deleteProfile(userId);
+    }
+
+    @Get('me/purchases')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(HttpStatus.OK)
+    @ApiBearerAuth()
+    @ApiOperation({
+        summary: 'Get all vinyls purchased by the authenticated user',
+    })
+    @ApiResponse({
+        status: HttpStatus.OK,
+        description: 'List of purchased vinyls',
+        type: [VinylDto],
+    })
+    async getPurchasedVinyls(@User('id') userId: string) {
+        return this.clientService.getPurchasedVinyls(userId);
     }
 }

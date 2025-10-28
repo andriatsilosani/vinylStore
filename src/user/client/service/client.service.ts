@@ -6,6 +6,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { UserDto } from '../../model/dto/user.dto';
 import { UpdateUserDto } from '../../model/dto/user/updateUser.dto';
 import { ILogService } from '../../../log/service/interface/log.interface';
+import { VinylDto } from '../../../vinyl/model/dto/vinyl.dto';
 
 @Injectable()
 export class ClientService extends IClientService {
@@ -61,5 +62,18 @@ export class ClientService extends IClientService {
         });
 
         return { message: 'Profile deleted successfully' };
+    }
+
+    async getPurchasedVinyls(userId: string): Promise<VinylDto[]> {
+        const user = await this.userRepository.findOne({
+            where: { id: userId },
+            relations: ['purchasedVinyls'],
+        });
+
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        return user.purchasedVinyls.map((v) => new VinylDto(v));
     }
 }
