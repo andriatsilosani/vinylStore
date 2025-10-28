@@ -184,7 +184,7 @@ describe('AdminService', () => {
             const result = await service.getAllUsers();
             expect(result.length).toBe(2);
             expect(userRepository.find).toHaveBeenCalledWith({
-                relations: ['reviews'],
+                relations: ['reviews', 'purchasedVinyls'],
             });
         });
     });

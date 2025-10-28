@@ -29,7 +29,6 @@ describe('ClientController', () => {
                 },
             ],
         })
-            // Mock the guard globally to bypass JWT auth
             .overrideGuard(JwtAuthGuard)
             .useValue({ canActivate: () => true })
             .compile();
