@@ -22,7 +22,7 @@ describe('LogController', () => {
                     provide: ILogService,
                     useValue: mockLogService,
                 },
-                Reflector, // Needed for RolesGuard
+                Reflector,  
             ],
         })
             .overrideGuard(JwtAuthGuard)

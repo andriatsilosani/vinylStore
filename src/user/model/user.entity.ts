@@ -14,6 +14,7 @@ import crypto from 'crypto';
 import { VinylEntity } from '../../vinyl/model/vinyl.entity';
 import { ReviewEntity } from '../../review/model/review.entity';
 import { UserRole } from '../types/user.type';
+import { PaymentEntity } from '../../payment/model/payment.entity';
 
 @Entity('users')
 export class UserEntity {
@@ -47,13 +48,13 @@ export class UserEntity {
     @OneToMany(() => ReviewEntity, (review) => review.user, { cascade: true })
     reviews!: ReviewEntity[];
 
-    @ManyToMany(() => VinylEntity, (vinyl) => vinyl.purchasedBy)
-    @JoinTable({
-        name: 'purchased_vinyls',
-        joinColumn: { name: 'userId', referencedColumnName: 'id' },
-        inverseJoinColumn: { name: 'vinylId', referencedColumnName: 'id' },
-    })
+    @OneToMany(() => VinylEntity, (vinyl) => vinyl.purchasedBy)
     purchasedVinyls!: VinylEntity[];
+
+    @OneToMany(() => PaymentEntity, (payment) => payment.user, {
+        cascade: true,
+    })
+    payments!: PaymentEntity[];
 
     @CreateDateColumn()
     createdAt!: Date;

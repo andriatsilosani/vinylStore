@@ -23,6 +23,4 @@ export abstract class IAdminService {
         userId: string,
         adminId: string
     ): Promise<{ message: string }>;
-
-    // abstract getSystemLogs(): Promise<any[]>;
 }
