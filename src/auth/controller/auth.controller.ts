@@ -19,8 +19,9 @@ import { Request } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 import { AuthResponseDto } from '../../user/model/dto/auth/authResponse.dto';
 import { IGoogleUser } from '../types/auth.type';
-import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
     constructor(

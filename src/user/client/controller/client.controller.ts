@@ -8,12 +8,23 @@ import {
     Body,
     Patch,
     Delete,
+    HttpCode,
+    HttpStatus,
 } from '@nestjs/common';
 import { IClientService } from '../service/interface/client.interface';
 import { User } from '../../../common/decorator/user.decorator';
 import { IUserTokenPayload } from '../../../common/types/jwt-auth.type';
 import { UpdateUserDto } from '../../model/dto/user/updateUser.dto';
+import {
+    ApiBearerAuth,
+    ApiOperation,
+    ApiResponse,
+    ApiTags,
+} from '@nestjs/swagger';
+import { UserDto } from '../../model/dto/user.dto';
 
+@ApiTags('User')
+@ApiBearerAuth()
 @Controller('user')
 @UseGuards(JwtAuthGuard)
 export class ClientController {
@@ -22,11 +33,37 @@ export class ClientController {
     ) {}
 
     @Get('profile')
+    @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'Retrieve authenticated user profile' })
+    @ApiResponse({
+        status: HttpStatus.OK,
+        description: 'Profile retrieved successfully',
+        type: UserDto,
+    })
+    @ApiResponse({
+        status: HttpStatus.UNAUTHORIZED,
+        description: 'Unauthorized: Missing or invalid token',
+    })
     async getProfile(@User() user: IUserTokenPayload) {
         return this.clientService.getProfile(user.id);
     }
 
     @Patch('profile')
+    @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'Update authenticated user profile' })
+    @ApiResponse({
+        status: HttpStatus.OK,
+        description: 'Profile updated successfully',
+        type: UserDto,
+    })
+    @ApiResponse({
+        status: HttpStatus.BAD_REQUEST,
+        description: 'Validation error or bad data',
+    })
+    @ApiResponse({
+        status: HttpStatus.UNAUTHORIZED,
+        description: 'Unauthorized: Missing or invalid token',
+    })
     async updateProfile(
         @User() user: IUserTokenPayload,
         @Body() dto: UpdateUserDto
@@ -35,6 +72,16 @@ export class ClientController {
     }
 
     @Delete('profile')
+    @ApiOperation({ summary: 'Delete authenticated user profile' })
+    @ApiResponse({
+        status: HttpStatus.OK,
+        description: 'User account deleted successfully',
+    })
+    @ApiResponse({
+        status: HttpStatus.UNAUTHORIZED,
+        description: 'Unauthorized: Missing or invalid token',
+    })
+    @HttpCode(HttpStatus.OK)
     async deleteProfile(@User('id') userId: string) {
         return this.clientService.deleteProfile(userId);
     }
