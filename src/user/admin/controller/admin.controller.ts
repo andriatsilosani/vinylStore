@@ -31,7 +31,7 @@ import { VinylDto } from '../../../vinyl/model/dto/vinyl.dto';
 import { UserDto } from '../../model/dto/user.dto';
 
 @ApiTags('Admin')
-@ApiBearerAuth()
+@ApiBearerAuth('access-token')
 @Controller('admin')
 @Roles(UserRole.ADMIN)
 @UseGuards(JwtAuthGuard, RolesGuard)

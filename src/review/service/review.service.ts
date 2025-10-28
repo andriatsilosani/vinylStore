@@ -1,5 +1,6 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import {
+    BadRequestException,
     ForbiddenException,
     Inject,
     Injectable,
@@ -38,6 +39,10 @@ export class ReviewService extends IReviewService {
         const user = await this.userRepository.findOne({
             where: { id: userId },
         });
+
+        if (!dto.vinylId) {
+            throw new BadRequestException('vinylId is required');
+        }
         const vinyl = await this.vinylRepository.findOne({
             where: { id: dto.vinylId },
             relations: ['reviews'],

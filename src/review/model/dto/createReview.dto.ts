@@ -9,6 +9,13 @@ import {
 } from 'class-validator';
 
 export class CreateReviewDto {
+    @ApiProperty({
+        example: 'b91d2491-2a4f-4e3c-ae7f-bf22c6d5e7d8',
+        description: 'The ID of the vinyl being reviewed',
+    })
+    @IsString()
+    @IsNotEmpty()
+    vinylId!: string;
     @ApiPropertyOptional({
         example: 'An absolute masterpiece with flawless production.',
         description: 'Optional comment text for the vinyl review',
@@ -28,12 +35,4 @@ export class CreateReviewDto {
     @Max(10)
     @IsOptional()
     score?: number;
-
-    @ApiProperty({
-        example: 'b91d2491-2a4f-4e3c-ae7f-bf22c6d5e7d8',
-        description: 'The ID of the vinyl being reviewed',
-    })
-    @IsString()
-    @IsNotEmpty()
-    vinylId!: string;
 }

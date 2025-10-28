@@ -11,13 +11,20 @@ export class NodemailerEmailService extends IEmailService {
 
     constructor(private readonly config: ConfigurationService) {
         super();
+        const host = this.config.getEmailHost();
+        const port = Number(this.config.getEmailPort());
+        const secure = false;
         const transportOptions: SMTPTransport.Options = {
-            host: this.config.getEmailHost(),
-            port: this.config.getEmailPort(),
-            secure: this.config.getEmailSecure(),
+            host,
+            port,
+            secure,
             auth: {
                 user: this.config.getEmailUser(),
                 pass: this.config.getEmailPass(),
+            },
+            tls: {
+                ciphers: 'SSLv3',
+                rejectUnauthorized: false,
             },
         };
 

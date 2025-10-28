@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import axios from 'axios';
 import { VinylEntity } from '../../vinyl/model/vinyl.entity';
-import { DiscogsResponse } from '../../discogs/types/discogs.types';
+import { DiscogsSearchResponse } from '../../discogs/types/discogs.types';
 
 export async function seedVinylsFromDiscogs(
     dataSource: DataSource,
@@ -11,7 +11,7 @@ export async function seedVinylsFromDiscogs(
     const vinylRepo = dataSource.getRepository(VinylEntity);
     console.log('Fetching vinyls from Discogs API...');
 
-    const { data } = await axios.get<DiscogsResponse>(
+    const { data } = await axios.get<DiscogsSearchResponse>(
         'https://api.discogs.com/database/search',
         { params: { q: 'rock', type: 'release', per_page: 50, token } }
     );

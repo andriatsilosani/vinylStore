@@ -33,10 +33,10 @@ export class ReviewController {
         @Inject(IReviewService) private readonly reviewService: IReviewService
     ) {}
 
-    @UseGuards(JwtAuthGuard)
     @Post()
     @HttpCode(HttpStatus.CREATED)
-    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth('access-token')
     @ApiOperation({
         summary: 'Create a new review for a vinyl (requires authentication)',
     })
@@ -79,10 +79,10 @@ export class ReviewController {
         return this.reviewService.getReviews(vinylId, pagination);
     }
 
-    @UseGuards(JwtAuthGuard)
     @Delete('vinyl/:id')
+    @UseGuards(JwtAuthGuard)
     @HttpCode(HttpStatus.OK)
-    @ApiBearerAuth()
+    @ApiBearerAuth('access-token')
     @ApiOperation({ summary: 'Delete a review (requires authentication)' })
     @ApiResponse({
         status: HttpStatus.OK,

@@ -25,7 +25,7 @@ import { UserDto } from '../../model/dto/user.dto';
 import { VinylDto } from '../../../vinyl/model/dto/vinyl.dto';
 
 @ApiTags('User')
-@ApiBearerAuth()
+@ApiBearerAuth('access-token')
 @Controller('user')
 @UseGuards(JwtAuthGuard)
 export class ClientController {
@@ -91,7 +91,7 @@ export class ClientController {
     @Get('me/purchases')
     @UseGuards(JwtAuthGuard)
     @HttpCode(HttpStatus.OK)
-    @ApiBearerAuth()
+    @ApiBearerAuth('access-token')
     @ApiOperation({
         summary: 'Get all vinyls purchased by the authenticated user',
     })

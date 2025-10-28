@@ -19,10 +19,10 @@ import {
 } from '@nestjs/swagger';
 
 @ApiTags('Admin Logs')
-@ApiBearerAuth()
+@ApiBearerAuth('access-token')
 @Controller('admin/logs')
-@UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN)
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class LogController {
     constructor(
         @Inject(ILogService) private readonly logService: ILogService
