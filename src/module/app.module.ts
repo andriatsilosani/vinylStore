@@ -5,6 +5,8 @@ import { ConfigurationModule } from '../config/module/config.module';
 import { VinylModule } from '../vinyl/module/vinyl.module';
 import { AuthModule } from '../auth/module/auth.module';
 import { UserModule } from '../user/module/user.module';
+import { ReviewModule } from '../review/module/review.module';
+import { LogModule } from '../log/module/log.module';
 
 @Module({
     imports: [
@@ -22,6 +24,8 @@ import { UserModule } from '../user/module/user.module';
         VinylModule,
         AuthModule,
         UserModule,
+        ReviewModule,
+        LogModule,
     ],
 })
 export class AppModule {}

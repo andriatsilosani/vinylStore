@@ -20,6 +20,7 @@ import { VinylDto } from '../model/dto/vinyl.dto';
 import { UpdateVinylDto } from '../model/dto/updateVinyl.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { VinylEntity } from '../model/vinyl.entity';
+import { User } from '../../common/decorator/user.decorator';
 
 @Controller('vinyls')
 export class VinylController {
@@ -42,8 +43,11 @@ export class VinylController {
     @Post()
     @HttpCode(HttpStatus.CREATED)
     @UseGuards(JwtAuthGuard)
-    async createVinyl(@Body() dto: CreateVinylDto): Promise<VinylDto> {
-        const vinyl = this.vinylService.createVinyl(dto);
+    async createVinyl(
+        @Body() dto: CreateVinylDto,
+        @User('id') userId: string
+    ): Promise<VinylDto> {
+        const vinyl = this.vinylService.createVinyl(dto, userId);
 
         return vinyl;
     }
@@ -53,21 +57,29 @@ export class VinylController {
     @UseGuards(JwtAuthGuard)
     async updateVinyl(
         @Param('id') id: string,
-        @Body() body: UpdateVinylDto
+        @Body() body: UpdateVinylDto,
+        @User('id') userId: string
     ): Promise<UpdateVinylDto> {
         const { title, authorName, description, price, image } = body;
         if (!title && !authorName && !description && !price && !image) {
             throw new BadRequestException('At least one field is required');
         }
 
-        const updatedVinyl = await this.vinylService.updateVinyl(id, body);
+        const updatedVinyl = await this.vinylService.updateVinyl(
+            id,
+            body,
+            userId
+        );
         return updatedVinyl;
     }
 
     @Delete(':id')
     @HttpCode(HttpStatus.OK)
     @UseGuards(JwtAuthGuard)
-    async deleteVinyl(@Param('id') id: string): Promise<{ message: string }> {
-        return this.vinylService.deleteVinyl(id);
+    async deleteVinyl(
+        @Param('id') id: string,
+        @User('id') userId: string
+    ): Promise<{ message: string }> {
+        return this.vinylService.deleteVinyl(id, userId);
     }
 }

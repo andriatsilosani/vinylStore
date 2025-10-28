@@ -1,16 +1,18 @@
 import { Repository } from 'typeorm';
 import { IClientService } from './interface/client.interface';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { UserEntity } from '../../model/user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserDto } from '../../model/dto/user.dto';
 import { UpdateUserDto } from '../../model/dto/user/updateUser.dto';
+import { ILogService } from '../../../log/service/interface/log.interface';
 
 @Injectable()
 export class ClientService extends IClientService {
     constructor(
         @InjectRepository(UserEntity)
-        private readonly userRepository: Repository<UserEntity>
+        private readonly userRepository: Repository<UserEntity>,
+        @Inject(ILogService) private readonly logService: ILogService
     ) {
         super();
     }
@@ -37,6 +39,11 @@ export class ClientService extends IClientService {
 
         const updatedUser = await this.userRepository.save(user);
 
+        await this.logService.createLog('User', 'update', userId, {
+            body: { ...dto },
+            result: { message: 'Profile updated successfully' },
+        });
+
         return new UserDto(updatedUser);
     }
 
@@ -47,6 +54,11 @@ export class ClientService extends IClientService {
         if (!user) throw new NotFoundException('User not found');
 
         await this.userRepository.remove(user);
+
+        await this.logService.createLog('User', 'delete', userId, {
+            params: { userId },
+            result: { message: 'Profile deleted successfully' },
+        });
 
         return { message: 'Profile deleted successfully' };
     }

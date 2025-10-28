@@ -1,5 +1,6 @@
 import {
     BadRequestException,
+    Inject,
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
@@ -11,10 +12,14 @@ import { CreateVinylDto } from '../model/dto/createVinyl.dto';
 import { VinylDto } from '../model/dto/vinyl.dto';
 import { UpdateVinylDto } from '../model/dto/updateVinyl.dto';
 import { VinylRepository } from '../repository/vinyl.repository';
+import { ILogService } from '../../log/service/interface/log.interface';
 
 @Injectable()
 export class VinylService extends IVinylService {
-    constructor(private readonly vinylRepository: VinylRepository) {
+    constructor(
+        private readonly vinylRepository: VinylRepository,
+        @Inject(ILogService) private readonly logService: ILogService
+    ) {
         super();
     }
 
@@ -31,7 +36,7 @@ export class VinylService extends IVinylService {
         return vinyl;
     }
 
-    async createVinyl(dto: CreateVinylDto): Promise<VinylDto> {
+    async createVinyl(dto: CreateVinylDto, userId: string): Promise<VinylDto> {
         try {
             const { title, authorName, price, description, image } = dto;
 
@@ -62,6 +67,12 @@ export class VinylService extends IVinylService {
             });
 
             const savedVinyl = await this.vinylRepository.save(vinyl);
+
+            await this.logService.createLog('Vinyl', 'create', userId, {
+                body: { ...dto },
+                result: { id: savedVinyl.id, title: savedVinyl.title },
+            });
+
             return new VinylDto(savedVinyl);
         } catch (error: any) {
             console.error('Error creating vinyl:', error.message);
@@ -74,7 +85,11 @@ export class VinylService extends IVinylService {
         }
     }
 
-    async updateVinyl(id: string, dto: UpdateVinylDto): Promise<VinylDto> {
+    async updateVinyl(
+        id: string,
+        dto: UpdateVinylDto,
+        userId: string
+    ): Promise<VinylDto> {
         const vinyl = await this.findOne(id);
         if (!vinyl) throw new NotFoundException('Vinyl Not Found');
 
@@ -86,15 +101,26 @@ export class VinylService extends IVinylService {
 
         const updated = await this.vinylRepository.save(vinyl);
 
+        await this.logService.createLog('Vinyl', 'update', userId, {
+            params: { id },
+            body: { ...dto },
+            result: { id: updated.id },
+        });
+
         return new VinylDto(updated);
     }
 
-    async deleteVinyl(id: string): Promise<{ message: string }> {
+    async deleteVinyl(id: string, userId: string): Promise<{ message: string }> {
         const vinyl = await this.findOne(id);
         if (!vinyl) {
             throw new NotFoundException('Vinyl Not Found');
         }
         await this.vinylRepository.remove(vinyl);
+
+        await this.logService.createLog('Vinyl', 'delete', userId, {
+            params: { id },
+            result: { message: 'Vinyl Removed Successfully' },
+        });
 
         return { message: 'Vinyl Removed Successfully' };
     }

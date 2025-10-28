@@ -8,6 +8,7 @@ import { IAuthService } from '../service/interface/auth.interface';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { PassportModule } from '@nestjs/passport';
 import { GoogleStrategy } from '../strategies/google.strategy';
+import { LogModule } from '../../log/module/log.module';
 
 @Module({
     imports: [
@@ -17,6 +18,7 @@ import { GoogleStrategy } from '../strategies/google.strategy';
             secret: process.env.JWT_SECRET || 'default_secret',
             signOptions: { expiresIn: '7d' },
         }),
+        LogModule,
     ],
     controllers: [AuthController],
     providers: [

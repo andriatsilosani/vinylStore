@@ -5,6 +5,7 @@ import { UserEntity } from '../../user/model/user.entity';
 import {
     BadRequestException,
     ConflictException,
+    Inject,
     Injectable,
     InternalServerErrorException,
     Logger,
@@ -19,6 +20,7 @@ import { UserDto } from '../../user/model/dto/user.dto';
 import { JwtService } from '@nestjs/jwt';
 import { AuthResponseDto } from '../../user/model/dto/auth/authResponse.dto';
 import { UserRole } from '../../user/types/user.type';
+import { ILogService } from '../../log/service/interface/log.interface';
 
 @Injectable()
 export class AuthService extends IAuthService {
@@ -27,7 +29,8 @@ export class AuthService extends IAuthService {
     constructor(
         @InjectRepository(UserEntity)
         private readonly userRepository: Repository<UserEntity>,
-        private readonly jwtService: JwtService
+        private readonly jwtService: JwtService,
+        @Inject(ILogService) private readonly logService: ILogService
     ) {
         super();
     }
@@ -60,6 +63,12 @@ export class AuthService extends IAuthService {
 
         try {
             const saved = await this.userRepository.save(user);
+
+            await this.logService.createLog('Auth', 'create', saved.id, {
+                body: { ...dto, password: undefined },
+                result: { id: saved.id, email: saved.email },
+            });
+
             return saved;
         } catch (error) {
             Logger.error(error);
@@ -94,6 +103,12 @@ export class AuthService extends IAuthService {
                 expiresIn: '7d',
             }
         );
+
+        await this.logService.createLog('Auth', 'update', user.id, {
+            body: { email },
+            result: { message: 'User logged in' },
+        });
+
         return { token };
     }
 
@@ -106,7 +121,15 @@ export class AuthService extends IAuthService {
     }
 
     async logout(token: string): Promise<{ message: string }> {
+        const decoded: any = this.jwtService.decode(token);
+        const userId = decoded?.id;
+
         this.blacklistToken(token);
+
+        await this.logService.createLog('Auth', 'update', userId, {
+            result: { message: 'User logged out' },
+        });
+
         return { message: 'You have been logged out successfully' };
     }
 
@@ -139,6 +162,10 @@ export class AuthService extends IAuthService {
             sub: user.id,
             email: user.email,
             google: true,
+        });
+
+        await this.logService.createLog('Auth', 'update', user.id, {
+            result: { message: 'User logged in via Google' },
         });
 
         return new AuthResponseDto(user, token);
