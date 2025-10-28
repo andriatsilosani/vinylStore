@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import axios from 'axios';
 import { VinylEntity } from '../../vinyl/model/vinyl.entity';
-import { DiscogsResponse } from '../../common/types/discogs.types';
+import { DiscogsResponse } from '../../discogs/types/discogs.types';
 
 export async function seedVinylsFromDiscogs(
     dataSource: DataSource,
