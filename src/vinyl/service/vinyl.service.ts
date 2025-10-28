@@ -13,6 +13,8 @@ import { VinylDto } from '../model/dto/vinyl.dto';
 import { UpdateVinylDto } from '../model/dto/updateVinyl.dto';
 import { VinylRepository } from '../repository/vinyl.repository';
 import { ILogService } from '../../log/service/interface/log.interface';
+import { IPaginationResponse } from '../../common/types/pagination.interface';
+import { PaginationDto } from '../../common/dto/pagination.dto';
 
 @Injectable()
 export class VinylService extends IVinylService {
@@ -23,9 +25,36 @@ export class VinylService extends IVinylService {
         super();
     }
 
-    async findAll(): Promise<VinylEntity[]> {
-        const vinyls = await this.vinylRepository.findAllWithFirstReview();
-        return vinyls.map((v: any) => new VinylDto(v));
+    async findAll(
+        pagination: PaginationDto
+    ): Promise<IPaginationResponse<VinylDto>> {
+        const { page, limit, sortBy, order } = pagination;
+        const [vinyls, total] = await this.vinylRepository.findAndCount({
+            relations: ['reviews', 'reviews.user'],
+            order: sortBy ? { [sortBy]: order } : {},
+            skip: (page - 1) * limit,
+            take: limit,
+        });
+
+        const items = vinyls.map((v) => {
+            const firstReview = v.reviews?.[0];
+            const averageScore =
+                v.reviews && v.reviews.length > 0
+                    ? v.reviews.reduce((sum, r) => sum + r.score, 0) /
+                      v.reviews.length
+                    : 0;
+
+            return new VinylDto({
+                ...v,
+                firstReviewComment: firstReview?.comment ?? null,
+                firstReviewUser: firstReview
+                    ? `${firstReview.user.firstName} ${firstReview.user.lastName}`
+                    : null,
+                averageScore,
+            });
+        });
+
+        return { items, total, page, limit };
     }
 
     async findOne(id: string): Promise<VinylEntity> {
@@ -110,7 +139,10 @@ export class VinylService extends IVinylService {
         return new VinylDto(updated);
     }
 
-    async deleteVinyl(id: string, userId: string): Promise<{ message: string }> {
+    async deleteVinyl(
+        id: string,
+        userId: string
+    ): Promise<{ message: string }> {
         const vinyl = await this.findOne(id);
         if (!vinyl) {
             throw new NotFoundException('Vinyl Not Found');
@@ -123,5 +155,51 @@ export class VinylService extends IVinylService {
         });
 
         return { message: 'Vinyl Removed Successfully' };
+    }
+
+    async searchVinyls(
+        query: string,
+        pagination: PaginationDto
+    ): Promise<IPaginationResponse<VinylDto>> {
+        const { page, limit, sortBy, order } = pagination;
+
+        const qb = this.vinylRepository
+            .createQueryBuilder('vinyl')
+            .leftJoinAndSelect('vinyl.reviews', 'reviews')
+            .leftJoinAndSelect('reviews.user', 'user')
+            .where('LOWER(vinyl.title) LIKE LOWER(:query)', {
+                query: `%${query}%`,
+            })
+            .orWhere('LOWER(vinyl.authorName) LIKE LOWER(:query)', {
+                query: `%${query}%`,
+            })
+            .skip((page - 1) * limit)
+            .take(limit);
+
+        if (sortBy) {
+            qb.orderBy(`vinyl.${sortBy}`, order);
+        }
+
+        const [vinyls, total] = await qb.getManyAndCount();
+
+        const items = vinyls.map((v) => {
+            const firstReview = v.reviews?.[0];
+            const averageScore =
+                v.reviews && v.reviews.length > 0
+                    ? v.reviews.reduce((sum, r) => sum + r.score, 0) /
+                      v.reviews.length
+                    : 0;
+
+            return new VinylDto({
+                ...v,
+                firstReviewComment: firstReview?.comment ?? null,
+                firstReviewUser: firstReview
+                    ? `${firstReview.user.firstName} ${firstReview.user.lastName}`
+                    : null,
+                averageScore,
+            });
+        });
+
+        return { items, total, page, limit };
     }
 }

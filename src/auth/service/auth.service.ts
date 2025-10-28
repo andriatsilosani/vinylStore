@@ -8,11 +8,10 @@ import {
     Inject,
     Injectable,
     InternalServerErrorException,
-    Logger,
-    NotFoundException,
+    UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import bcrypt from 'bcrypt';
+import * as bcrypt from 'bcrypt';
 import { LoginUserDto } from '../../user/model/dto/auth/loginUser.dto';
 import { IAuthService } from './interface/auth.interface';
 import { IGoogleUser } from '../types/auth.type';
@@ -39,7 +38,7 @@ export class AuthService extends IAuthService {
         const { firstName, lastName, avatar, email, password } = dto;
 
         if (!firstName || !lastName || !email || !password) {
-            throw new BadRequestException('All fielads are required');
+            throw new BadRequestException('All fields are required');
         }
 
         const existing = await this.userRepository.findOne({
@@ -53,6 +52,7 @@ export class AuthService extends IAuthService {
         }
 
         const hashed = await bcrypt.hash(password, 10);
+
         const user = this.userRepository.create({
             firstName,
             lastName,
@@ -63,15 +63,12 @@ export class AuthService extends IAuthService {
 
         try {
             const saved = await this.userRepository.save(user);
-
             await this.logService.createLog('Auth', 'create', saved.id, {
                 body: { ...dto, password: undefined },
                 result: { id: saved.id, email: saved.email },
             });
-
             return saved;
         } catch (error) {
-            Logger.error(error);
             throw new InternalServerErrorException('Failed to create user');
         }
     }
@@ -79,29 +76,33 @@ export class AuthService extends IAuthService {
     async loginUser(dto: LoginUserDto): Promise<{ token: string }> {
         const { email, password } = dto;
 
-        const user = await this.userRepository.findOne({
-            where: {
-                email,
-            },
-        });
+        const user = await this.userRepository.findOne({ where: { email } });
 
         if (!user) {
-            throw new NotFoundException('User not found');
+            throw new UnauthorizedException('Invalid credentials');
+        }
+
+        if (!user.password) {
+            throw new UnauthorizedException('Invalid credentials');
+        }
+
+        const valid = await bcrypt.compare(password, user.password);
+
+        if (!valid) {
+            throw new UnauthorizedException('Invalid email or password');
         }
 
         const secret = process.env.JWT_SECRET;
         if (!secret) {
             throw new InternalServerErrorException(
-                'JWT_SECRET  environment variable not set'
+                'JWT_SECRET environment variable not set'
             );
         }
 
         const token = jwt.sign(
             { id: user.id, email: user.email, role: user.role },
             secret,
-            {
-                expiresIn: '7d',
-            }
+            { expiresIn: '7d' }
         );
 
         await this.logService.createLog('Auth', 'update', user.id, {

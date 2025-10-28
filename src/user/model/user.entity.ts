@@ -67,7 +67,10 @@ export class UserEntity {
         if (!this.password) {
             const randomPassword = crypto.randomBytes(16).toString('hex');
             this.password = await bcrypt.hash(randomPassword, 10);
-        } else {
+            return;
+        }
+
+        if (!this.password.startsWith('$2b$')) {
             this.password = await bcrypt.hash(this.password, 10);
         }
     }
