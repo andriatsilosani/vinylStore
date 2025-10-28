@@ -9,14 +9,21 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { PassportModule } from '@nestjs/passport';
 import { GoogleStrategy } from '../strategies/google.strategy';
 import { LogModule } from '../../log/module/log.module';
+import { ConfigurationService } from '../../config/service/config.service';
+import { ConfigurationModule } from '../../config/module/config.module';
 
 @Module({
     imports: [
+        ConfigurationModule,
         TypeOrmModule.forFeature([UserEntity]),
         PassportModule.register({ defaultStrategy: 'jwt' }),
-        JwtModule.register({
-            secret: process.env.JWT_SECRET || 'default_secret',
-            signOptions: { expiresIn: '7d' },
+        JwtModule.registerAsync({
+            imports: [ConfigurationModule],
+            inject: [ConfigurationService],
+            useFactory: (config: ConfigurationService) => ({
+                secret: config.getJwtSecret(),
+                signOptions: { expiresIn: '7d' },
+            }),
         }),
         LogModule,
     ],

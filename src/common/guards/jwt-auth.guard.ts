@@ -12,14 +12,16 @@ import {
     IUserTokenPayload,
 } from '../types/jwt-auth.type';
 import { IAuthService } from '../../auth/service/interface/auth.interface';
+import { ConfigurationService } from '../../config/service/config.service';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
     constructor(
         private readonly jwtService: JwtService,
-        @Inject(IAuthService) private readonly authService: IAuthService
+        @Inject(IAuthService) private readonly authService: IAuthService,
+        private readonly config: ConfigurationService
     ) {
-        if (!process.env.JWT_SECRET) {
+        if (!config.getJwtSecret()) {
             throw new InternalServerErrorException(
                 'JWT_SECRET environment variable is missing'
             );
@@ -45,7 +47,7 @@ export class JwtAuthGuard implements CanActivate {
         }
 
         try {
-            const secret = process.env.JWT_SECRET;
+            const secret = this.config.getJwtSecret();
             if (!secret) {
                 throw new InternalServerErrorException('jwt_secret not set');
             }

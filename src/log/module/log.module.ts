@@ -9,11 +9,13 @@ import { LogController } from '../controller/log.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { SystemLogEntity } from '../model/log.entity';
 import { AuthModule } from '../../auth/module/auth.module';
+import { ConfigurationModule } from '../../config/module/config.module';
 
 @Module({
     imports: [
         TypeOrmModule.forFeature([SystemLogEntity]),
         forwardRef(() => AuthModule),
+        ConfigurationModule,
     ],
     controllers: [LogController],
     providers: [

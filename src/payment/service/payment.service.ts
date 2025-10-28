@@ -12,6 +12,7 @@ import { UserEntity } from '../../user/model/user.entity';
 import { PaymentEntity } from '../model/payment.entity';
 import { IEmailService } from '../../email/service/interface/email.interface';
 import { IPaymentService } from './interface/payment.interface';
+import { ConfigurationService } from '../../config/service/config.service';
 
 @Injectable()
 export class PaymentService extends IPaymentService {
@@ -24,10 +25,11 @@ export class PaymentService extends IPaymentService {
         private readonly vinylRepository: Repository<VinylEntity>,
         @InjectRepository(UserEntity)
         private readonly userRepository: Repository<UserEntity>,
-        @Inject(IEmailService) private readonly emailService: IEmailService
+        @Inject(IEmailService) private readonly emailService: IEmailService,
+        private readonly config: ConfigurationService
     ) {
         super();
-        this.stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+        this.stripe = new Stripe(config.getStripeSecretKey(), {
             apiVersion: '2025-09-30.clover',
         });
     }
@@ -105,6 +107,4 @@ export class PaymentService extends IPaymentService {
             throw new BadRequestException(`Stripe error: ${error.message}`);
         }
     }
-
-    
 }

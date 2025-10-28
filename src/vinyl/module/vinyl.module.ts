@@ -8,12 +8,14 @@ import { ReviewEntity } from '../../review/model/review.entity';
 import { AuthModule } from '../../auth/module/auth.module';
 import { VinylRepository } from '../repository/vinyl.repository';
 import { LogModule } from '../../log/module/log.module';
+import { ConfigurationModule } from '../../config/module/config.module';
 
 @Module({
     imports: [
         TypeOrmModule.forFeature([VinylEntity, ReviewEntity]),
         AuthModule,
         LogModule,
+        ConfigurationModule,
     ],
     controllers: [VinylController],
     providers: [

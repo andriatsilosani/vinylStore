@@ -13,6 +13,7 @@
     "scripts": {
         "start": "ts-node src/handler/main.ts",
         "dev": "nodemon --watch src --ext ts,json --exec ts-node src/handler/main.ts",
+        "seed:vinyls": "ts-node src/handler/seed.ts",
         "lint": "eslint .",
         "prettier:check": "prettier . --check",
         "format": "prettier . --write",
