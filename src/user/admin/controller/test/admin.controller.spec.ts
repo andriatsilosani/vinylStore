@@ -77,33 +77,44 @@ describe('AdminController', () => {
             price: 29.99,
         };
 
-        const result = await controller.createVinyl(dto);
+        const result = await controller.createVinyl(dto, '');
         expect(result).toEqual(mockVinyl);
-        expect(service.createVinyl).toHaveBeenCalledWith(dto);
+        expect(service.createVinyl).toHaveBeenCalledWith(dto, '');
     });
 
     it('should update a vinyl when valid data provided', async () => {
         const id = 'v1';
         const dto: UpdateVinylDto = { title: 'Updated Title' };
-        const result = await controller.updateVinyl(id, dto);
+
+        const result = await controller.updateVinyl(id, dto, 'test-admin-id');
 
         expect(result.title).toBe('Updated Title');
-        expect(service.updateVinyl).toHaveBeenCalledWith(id, dto);
+        expect(service.updateVinyl).toHaveBeenCalledWith(
+            id,
+            dto,
+            'test-admin-id'
+        );
     });
 
     it('should throw BadRequestException when updating with no fields', async () => {
         const id = 'v1';
         const dto: UpdateVinylDto = {};
-        await expect(controller.updateVinyl(id, dto)).rejects.toThrow(
-            BadRequestException
+
+        mockAdminService.updateVinyl.mockRejectedValueOnce(
+            new BadRequestException('No fields provided for update')
         );
+
+        await expect(
+            controller.updateVinyl(id, dto, 'test-admin-id')
+        ).rejects.toThrow(BadRequestException);
     });
 
     it('should delete a vinyl', async () => {
         const id = 'v1';
-        const result = await controller.deleteVinyl(id);
+
+        const result = await controller.deleteVinyl(id, 'test-admin-id');
         expect(result).toEqual({ message: 'Vinyl Removed Successfully' });
-        expect(service.deleteVinyl).toHaveBeenCalledWith(id);
+        expect(service.deleteVinyl).toHaveBeenCalledWith(id, 'test-admin-id');
     });
 
     it('should get all users', async () => {
@@ -114,8 +125,9 @@ describe('AdminController', () => {
 
     it('should delete a user', async () => {
         const id = 'u1';
-        const result = await controller.deleteUser(id);
+
+        const result = await controller.deleteUser(id, 'test-admin-id');
         expect(result).toEqual({ message: 'Profile deleted successfully' });
-        expect(service.deleteUser).toHaveBeenCalledWith(id);
+        expect(service.deleteUser).toHaveBeenCalledWith(id, 'test-admin-id');
     });
 });

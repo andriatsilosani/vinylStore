@@ -13,11 +13,13 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { IGoogleUser } from '../../types/auth.type';
 import { JwtService } from '@nestjs/jwt';
+import { ILogService } from '../../../log/service/interface/log.interface';
 
 describe('AuthService', () => {
     let service: AuthService;
     let userRepository: jest.Mocked<Repository<UserEntity>>;
     let jwtService: jest.Mocked<JwtService>;
+    let logService: ILogService;
 
     const mockUser: UserEntity = {
         id: '1',
@@ -36,6 +38,11 @@ describe('AuthService', () => {
         hashPassword: async () => {},
     } as unknown as UserEntity;
 
+    const mockLogService = {
+        createLog: jest.fn().mockResolvedValue(undefined),
+        findAll: jest.fn().mockResolvedValue([]),
+    };
+
     beforeEach(async () => {
         userRepository = {
             findOne: jest.fn(),
@@ -45,6 +52,8 @@ describe('AuthService', () => {
 
         jwtService = {
             sign: jest.fn(),
+            decode: jest.fn(),
+            verify: jest.fn(),
         } as unknown as jest.Mocked<JwtService>;
 
         const module: TestingModule = await Test.createTestingModule({
@@ -58,10 +67,15 @@ describe('AuthService', () => {
                     provide: JwtService,
                     useValue: jwtService,
                 },
+                {
+                    provide: ILogService,
+                    useValue: mockLogService,
+                },
             ],
         }).compile();
 
         service = module.get<AuthService>(AuthService);
+        logService = module.get<ILogService>(ILogService);
         process.env.JWT_SECRET = 'test_secret';
     });
 
@@ -86,14 +100,12 @@ describe('AuthService', () => {
             userRepository.findOne.mockResolvedValue({
                 id: 1,
             } as unknown as UserEntity);
-
             const dto = {
                 firstName: 'Andria',
                 lastName: 'Tsilosani',
                 email: 'andria@example.com',
                 password: '123456',
             };
-
             await expect(service.registerUser(dto)).rejects.toThrow(
                 ConflictException
             );
@@ -116,9 +128,17 @@ describe('AuthService', () => {
             } as unknown as UserEntity);
 
             const result = await service.registerUser(dto);
-
             expect(userRepository.save).toHaveBeenCalled();
             expect(result.email).toBe(dto.email);
+            expect(logService.createLog).toHaveBeenCalledWith(
+                'Auth',
+                'create',
+                'uuid',
+                expect.objectContaining({
+                    body: expect.any(Object),
+                    result: expect.any(Object),
+                })
+            );
         });
 
         it('should throw InternalServerErrorException on save failure', async () => {
@@ -154,7 +174,6 @@ describe('AuthService', () => {
                 id: 'uuid',
                 email: 'a@b.com',
             } as UserEntity);
-
             const dto = { email: 'a@b.com', password: 'test' };
             await expect(service.loginUser(dto)).rejects.toThrow(
                 InternalServerErrorException
@@ -172,20 +191,43 @@ describe('AuthService', () => {
                 .mockReturnValue('mock.jwt.token');
 
             const dto = { email: 'a@b.com', password: 'test' };
-
             const result = await service.loginUser(dto);
+
             expect(signSpy).toHaveBeenCalled();
             expect(result).toEqual({ token: 'mock.jwt.token' });
+            expect(logService.createLog).toHaveBeenCalledWith(
+                'Auth',
+                'update',
+                'uuid',
+                expect.objectContaining({
+                    body: expect.any(Object),
+                    result: expect.any(Object),
+                })
+            );
         });
     });
 
     describe('logout', () => {
         it('should add token to blacklist and return message', async () => {
-            const result = await service.logout('mock.jwt.token');
+            const token = 'mock.jwt.token';
+            const decoded = { id: 'user-123', email: 'test@test.com' };
+            jwtService.decode.mockReturnValue(decoded);
+
+            const result = await service.logout(token);
+
             expect(result).toEqual({
                 message: 'You have been logged out successfully',
             });
-            expect(service.isTokenBlacklisted('mock.jwt.token')).toBe(true);
+            expect(service.isTokenBlacklisted(token)).toBe(true);
+            expect(jwtService.decode).toHaveBeenCalledWith(token);
+            expect(logService.createLog).toHaveBeenCalledWith(
+                'Auth',
+                'update',
+                'user-123',
+                expect.objectContaining({
+                    result: expect.any(Object),
+                })
+            );
         });
     });
 
@@ -207,13 +249,11 @@ describe('AuthService', () => {
             expect(userRepository.findOne).toHaveBeenCalledWith({
                 where: { googleId: googleUser.googleId },
             });
-
             expect(jwtService.sign).toHaveBeenCalledWith({
                 sub: mockUser.id,
                 email: mockUser.email,
                 google: true,
             });
-
             expect(result).toEqual({
                 user: mockUser,
                 token: 'mock-jwt-token',
@@ -236,7 +276,6 @@ describe('AuthService', () => {
                 googleId: googleUser.googleId,
                 role: 'client',
             });
-
             expect(result.token).toBe('mock-jwt-token');
             expect(result.user).toEqual(mockUser);
         });
