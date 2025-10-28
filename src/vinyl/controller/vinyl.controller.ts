@@ -6,13 +6,13 @@ import {
     Delete,
     Param,
     Body,
-    ParseIntPipe,
     BadRequestException,
     HttpCode,
     HttpStatus,
     Inject,
     Put,
     UseGuards,
+    Query,
 } from '@nestjs/common';
 import { CreateVinylDto } from '../model/dto/createVinyl.dto';
 import { IVinylService } from '../service/interface/IVinylService.interface';
@@ -27,6 +27,8 @@ import {
     ApiResponse,
     ApiTags,
 } from '@nestjs/swagger';
+import { IPaginationResponse } from '../../common/types/pagination.interface';
+import { PaginationVinylDto } from '../../common/dto/pagination-vinyl.dto';
 
 @ApiTags('Vinyls')
 @Controller('vinyls')
@@ -34,6 +36,28 @@ export class VinylController {
     constructor(
         @Inject(IVinylService) private readonly vinylService: IVinylService
     ) {}
+
+    @UseGuards(JwtAuthGuard)
+    @Get('search')
+    @HttpCode(HttpStatus.OK)
+    @ApiBearerAuth()
+    @ApiOperation({
+        summary: 'Search vinyl records (authenticated)',
+        description:
+            'Search for vinyls by title or author name. Requires authentication.',
+    })
+    @ApiResponse({
+        status: HttpStatus.OK,
+        description: 'List of vinyls matching the search query.',
+        type: VinylDto,
+        isArray: true,
+    })
+    async search(
+        @Query('query') query: string,
+        @Query() pagination: PaginationVinylDto
+    ): Promise<IPaginationResponse<VinylDto>> {
+        return this.vinylService.searchVinyls(query, pagination);
+    }
 
     @Get()
     @HttpCode(HttpStatus.OK)
@@ -43,8 +67,10 @@ export class VinylController {
         description: 'List of all vinyl records retrieved successfully',
         type: [VinylEntity],
     })
-    async getAll(): Promise<VinylEntity[]> {
-        return this.vinylService.findAll();
+    async getAll(
+        @Query() pagination: PaginationVinylDto
+    ): Promise<IPaginationResponse<VinylDto>> {
+        return this.vinylService.findAll(pagination);
     }
 
     @Get(':id')

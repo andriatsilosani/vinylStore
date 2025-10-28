@@ -23,6 +23,8 @@ import {
     ApiTags,
 } from '@nestjs/swagger';
 import { ReviewDto } from '../model/dto/review.dto';
+import { IPaginationResponse } from '../../common/types/pagination.interface';
+import { PaginationReviewDto } from '../../common/dto/pagination-review.dto';
 
 @ApiTags('Reviews')
 @Controller('reviews')
@@ -70,8 +72,11 @@ export class ReviewController {
         status: HttpStatus.NOT_FOUND,
         description: 'Vinyl not found',
     })
-    async getReviews(@Param('vinylId') vinylId: string) {
-        return this.reviewService.getReviews(vinylId);
+    async getReviews(
+        @Param('vinylId') vinylId: string,
+        @Query() pagination: PaginationReviewDto
+    ): Promise<IPaginationResponse<ReviewDto>> {
+        return this.reviewService.getReviews(vinylId, pagination);
     }
 
     @UseGuards(JwtAuthGuard)

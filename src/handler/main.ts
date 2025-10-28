@@ -2,10 +2,20 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../module/app.module';
 import { ConfigurationService } from '../config/service/config.service';
 import { setupSwagger } from '../config/swagger/swagger.config';
+import { ValidationPipe } from '@nestjs/common';
+
 
 async function bootstrap() {
     try {
         const app = await NestFactory.create(AppModule);
+
+        app.useGlobalPipes(
+            new ValidationPipe({
+                transform: true, 
+                whitelist: true, 
+                forbidNonWhitelisted: false, 
+            })
+        );
 
         const config = app.get(ConfigurationService);
         const port = config.getPort();
