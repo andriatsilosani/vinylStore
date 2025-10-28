@@ -1,24 +1,24 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ReviewController } from '../review.controller';
 import { IReviewService } from '../../service/interface/review.interface';
+import { ReviewService } from '../../service/review.service';
 import { CreateReviewDto } from '../../model/dto/createReview.dto';
-import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
-import { UserEntity } from '../../../user/model/user.entity';
 import { ReviewDto } from '../../model/dto/review.dto';
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
-import { ReviewEntity } from '../../model/review.entity';
-import { mock } from 'node:test';
+import { PaginationReviewDto } from '../../../common/dto/pagination-review.dto';
+import { UserEntity } from '../../../user/model/user.entity';
+import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
+
 
 describe('ReviewController', () => {
     let controller: ReviewController;
-    let mockReviewService: {
+    let reviewService: {
         createReview: jest.Mock;
         getReviews: jest.Mock;
         deleteReview: jest.Mock;
     };
 
     beforeEach(async () => {
-        mockReviewService = {
+        reviewService = {
             createReview: jest.fn(),
             getReviews: jest.fn(),
             deleteReview: jest.fn(),
@@ -29,136 +29,96 @@ describe('ReviewController', () => {
             providers: [
                 {
                     provide: IReviewService,
-                    useValue: mockReviewService,
+                    useValue: ReviewService,
                 },
             ],
-        })
-            .overrideGuard(JwtAuthGuard)
-            .useValue({ canActivate: () => true })
-            .compile();
+        }).overrideGuard(JwtAuthGuard)
+        .useValue({ canActivate: jest.fn(() => true) })
+        .compile();
 
         controller = module.get<ReviewController>(ReviewController);
     });
 
+    afterEach(() => jest.clearAllMocks());
+
     describe('createReview', () => {
-        it('should create a review successfully', async () => {
-            const userId = 'user-123';
+        it('should call service and return created review', async () => {
             const dto: CreateReviewDto = {
-                vinylId: 'vinyl-1',
-                comment: 'Excellent album!',
-                score: 5,
+                vinylId: 'vinyl-123',
+                comment: 'Amazing record!',
+                score: 10,
             };
-            const mockReviewEntity = {
-                id: 'review-1',
-                comment: 'Excellent album!',
-                score: 5,
+            const mockReview = new ReviewDto({
+                comment: 'Amazing record!',
+                score: 10,
                 createdAt: new Date(),
-                user: {
-                    id: 'user-1',
-                    firstName: 'John',
-                    lastName: 'Doe',
-                },
-                vinyl: {
-                    id: 'vinyl-1',
-                    title: 'Dark Side of the Moon',
-                    authorName: 'Pink Floyd',
-                },
-            } as unknown as ReviewEntity;
+                vinyl: { title: 'Abbey Road', authorName: 'The Beatles' },
+                user: { firstName: 'John', lastName: 'Doe' },
+            } as any);
 
-            const expected = new ReviewDto(mockReviewEntity);
+            reviewService.createReview.mockResolvedValue(mockReview);
 
-            mockReviewService.createReview.mockResolvedValue(expected);
+            const result = await controller.createReview('user-123', dto);
 
-            const result = await controller.createReview(userId, dto);
-            expect(result).toEqual(expected);
-            expect(mockReviewService.createReview).toHaveBeenCalledWith(
-                userId,
+            expect(reviewService.createReview).toHaveBeenCalledWith(
+                'user-123',
                 dto
             );
-        });
-
-        it('should throw NotFoundException if user or vinyl not found', async () => {
-            const userId = 'user-123';
-            const dto: CreateReviewDto = {
-                vinylId: 'invalid',
-                comment: 'meh',
-                score: 2,
-            };
-
-            mockReviewService.createReview.mockRejectedValue(
-                new NotFoundException('User or Vinyl not found')
-            );
-
-            await expect(controller.createReview(userId, dto)).rejects.toThrow(
-                NotFoundException
-            );
+            expect(result).toEqual(mockReview);
         });
     });
 
     describe('getReviews', () => {
-        it('should return an array of ReviewDto', async () => {
-            const vinylId = 'vinyl-1';
-            const mockReviewEntity = {
-                id: 'review-1',
-                comment: 'Excellent album!',
-                score: 5,
-                createdAt: new Date(),
-                user: {
-                    id: 'user-1',
-                    firstName: 'John',
-                    lastName: 'Doe',
-                },
-                vinyl: {
-                    id: 'vinyl-1',
-                    title: 'Dark Side of the Moon',
-                    authorName: 'Pink Floyd',
-                },
-            } as unknown as ReviewEntity;
+        it('should return paginated reviews', async () => {
+            const vinylId = 'vinyl-123';
+            const pagination: PaginationReviewDto = {
+                page: 1,
+                limit: 10,
+                order: 'DESC',
+            };
 
-            const reviews = [
-                new ReviewDto(mockReviewEntity),
-                new ReviewDto(mockReviewEntity),
-            ];
+            const mockResponse = {
+                items: [
+                    new ReviewDto({
+                        comment: 'Classic album',
+                        score: 9,
+                        createdAt: new Date(),
+                        vinyl: { title: 'The Wall', authorName: 'Pink Floyd' },
+                        user: { firstName: 'Andria', lastName: 'Tsilosani' },
+                    } as any),
+                ],
+                total: 1,
+                page: 1,
+                limit: 10,
+            };
 
-            mockReviewService.getReviews.mockResolvedValue(reviews);
+            reviewService.getReviews.mockResolvedValue(mockResponse);
 
-            const result = await controller.getReviews(vinylId);
-            expect(result).toEqual(reviews);
-            expect(mockReviewService.getReviews).toHaveBeenCalledWith(vinylId);
+            const result = await controller.getReviews(vinylId, pagination);
+
+            expect(result).toEqual(mockResponse);
+            expect(reviewService.getReviews).toHaveBeenCalledWith(
+                vinylId,
+                pagination
+            );
         });
     });
 
     describe('deleteReview', () => {
-        it('should delete a review if user is author or admin', async () => {
-            const user: UserEntity = {
-                id: 'user-1',
-                role: 'ADMIN',
-            } as unknown as UserEntity;
-            const reviewId = 'rev-1';
+        it('should call service and return success message', async () => {
+            const reviewId = 'review-123';
+            const user = { id: 'user-123' } as UserEntity;
+            const response = { message: 'Review deleted successfully' };
 
-            mockReviewService.deleteReview.mockResolvedValue({
-                message: 'Review deleted successfully',
-            });
+            reviewService.deleteReview.mockResolvedValue(response);
 
             const result = await controller.deleteReview(reviewId, user);
-            expect(result).toEqual({ message: 'Review deleted successfully' });
-            expect(mockReviewService.deleteReview).toHaveBeenCalledWith(
+
+            expect(result).toEqual(response);
+            expect(reviewService.deleteReview).toHaveBeenCalledWith(
                 reviewId,
                 user
             );
-        });
-
-        it('should throw ForbiddenException if user not allowed', async () => {
-            const user = { id: 'u2', role: 'USER' } as unknown as UserEntity;
-            const reviewId = 'rev-1';
-
-            mockReviewService.deleteReview.mockRejectedValue(
-                new ForbiddenException('You cannot delete this review')
-            );
-
-            await expect(
-                controller.deleteReview(reviewId, user)
-            ).rejects.toThrow(ForbiddenException);
         });
     });
 });

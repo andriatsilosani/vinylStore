@@ -9,20 +9,22 @@ import {
 import { IAuthService } from '../service/interface/auth.interface';
 import { AuthResponseDto } from '../../user/model/dto/auth/authResponse.dto';
 import { IGoogleUser } from '../types/auth.type';
+import { ConfigurationService } from '../../config/service/config.service';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     constructor(
-        @Inject(IAuthService) private readonly authService: IAuthService
+        @Inject(IAuthService) private readonly authService: IAuthService,
+        private readonly config: ConfigurationService
     ) {
         const options: StrategyOptions = {
-            clientID: process.env.GOOGLE_CLIENT_ID as string,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-            callbackURL: process.env.GOOGLE_REDIRECT_URI,
+            clientID: config.getGoogleClientId(),
+            clientSecret: config.getGoogleClientSecret(),
+            callbackURL: config.getGoogleRedirectUri(),
 
             scope: ['email', 'profile'],
         };
-        console.log('GOOGLE_CLIENT_ID:', process.env.GOOGLE_CLIENT_ID);
+        console.log('GOOGLE_CLIENT_ID:', config.getGoogleClientId());
 
         super(options);
     }

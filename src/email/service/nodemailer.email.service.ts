@@ -1,29 +1,33 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { IEmailService } from './interface/email.interface';
+import { ConfigurationService } from '../../config/service/config.service';
+import SMTPTransport from 'nodemailer/lib/smtp-transport';
 
 @Injectable()
 export class NodemailerEmailService extends IEmailService {
     private readonly logger = new Logger(NodemailerEmailService.name);
     private transporter: nodemailer.Transporter;
 
-    constructor() {
+    constructor(private readonly config: ConfigurationService) {
         super();
-        this.transporter = nodemailer.createTransport({
-            host: process.env.EMAIL_HOST,
-            port: Number(process.env.EMAIL_PORT),
-            secure: process.env.EMAIL_SECURE === 'true',
+        const transportOptions: SMTPTransport.Options = {
+            host: this.config.getEmailHost(),
+            port: this.config.getEmailPort(),
+            secure: this.config.getEmailSecure(),
             auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS,
+                user: this.config.getEmailUser(),
+                pass: this.config.getEmailPass(),
             },
-        });
+        };
+
+        this.transporter = nodemailer.createTransport(transportOptions);
     }
 
     async sendMail(to: string, subject: string, html: string): Promise<void> {
         try {
             await this.transporter.sendMail({
-                from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+                from: this.config.getEmailFrom() || this.config.getEmailUser(),
                 to,
                 subject,
                 html,

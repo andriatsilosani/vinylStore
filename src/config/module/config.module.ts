@@ -1,10 +1,10 @@
-import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
-import { ConfigurationService } from "../service/config.service";
+import { Module } from '@nestjs/common';
+import { ConfigModule as NestConfigModule } from '@nestjs/config';
+import { ConfigurationService } from '../service/config.service';
 
 @Module({
     imports: [
-        ConfigModule.forRoot({
+        NestConfigModule.forRoot({
             isGlobal: true,
             expandVariables: true,
         }),

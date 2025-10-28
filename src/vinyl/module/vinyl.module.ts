@@ -8,12 +8,16 @@ import { ReviewEntity } from '../../review/model/review.entity';
 import { AuthModule } from '../../auth/module/auth.module';
 import { VinylRepository } from '../repository/vinyl.repository';
 import { LogModule } from '../../log/module/log.module';
+import { ConfigurationModule } from '../../config/module/config.module';
+import { DiscogsModule } from '../../discogs/module/discogs.module';
 
 @Module({
     imports: [
         TypeOrmModule.forFeature([VinylEntity, ReviewEntity]),
         AuthModule,
         LogModule,
+        ConfigurationModule,
+        DiscogsModule
     ],
     controllers: [VinylController],
     providers: [

@@ -16,6 +16,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { AdminController } from '../admin/controller/admin.controller';
 import { AuthorOrAdminGuard } from '../../common/guards/author-or-admin.guard';
 import { LogModule } from '../../log/module/log.module';
+import { ConfigurationModule } from '../../config/module/config.module';
 
 @Module({
     imports: [
@@ -24,6 +25,7 @@ import { LogModule } from '../../log/module/log.module';
         ReviewModule,
         AuthModule,
         LogModule,
+        ConfigurationModule
     ],
     providers: [
         ClientService,

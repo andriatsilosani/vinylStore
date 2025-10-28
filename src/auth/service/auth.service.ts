@@ -20,6 +20,7 @@ import { JwtService } from '@nestjs/jwt';
 import { AuthResponseDto } from '../../user/model/dto/auth/authResponse.dto';
 import { UserRole } from '../../user/types/user.type';
 import { ILogService } from '../../log/service/interface/log.interface';
+import { ConfigurationService } from '../../config/service/config.service';
 
 @Injectable()
 export class AuthService extends IAuthService {
@@ -29,7 +30,8 @@ export class AuthService extends IAuthService {
         @InjectRepository(UserEntity)
         private readonly userRepository: Repository<UserEntity>,
         private readonly jwtService: JwtService,
-        @Inject(ILogService) private readonly logService: ILogService
+        @Inject(ILogService) private readonly logService: ILogService,
+        private readonly config: ConfigurationService
     ) {
         super();
     }
@@ -92,7 +94,7 @@ export class AuthService extends IAuthService {
             throw new UnauthorizedException('Invalid email or password');
         }
 
-        const secret = process.env.JWT_SECRET;
+        const secret = this.config.getJwtSecret();
         if (!secret) {
             throw new InternalServerErrorException(
                 'JWT_SECRET environment variable not set'

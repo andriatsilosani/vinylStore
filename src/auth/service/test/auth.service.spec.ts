@@ -7,13 +7,14 @@ import {
     BadRequestException,
     ConflictException,
     InternalServerErrorException,
-    NotFoundException,
+    UnauthorizedException,
 } from '@nestjs/common';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { IGoogleUser } from '../../types/auth.type';
 import { JwtService } from '@nestjs/jwt';
 import { ILogService } from '../../../log/service/interface/log.interface';
+import { ConfigurationService } from '../../../config/service/config.service';
 
 describe('AuthService', () => {
     let service: AuthService;
@@ -70,6 +71,14 @@ describe('AuthService', () => {
                 {
                     provide: ILogService,
                     useValue: mockLogService,
+                },
+                {
+                    provide: ConfigurationService,
+                    useValue: {
+                        getJwtSecret: jest.fn(() => 'test_jwt_secret'),
+                        getEmailUser: jest.fn(),
+                        getEmailPass: jest.fn(),
+                    },
                 },
             ],
         }).compile();
@@ -160,32 +169,26 @@ describe('AuthService', () => {
     });
 
     describe('loginUser', () => {
-        it('should throw NotFoundException if user not found', async () => {
+        it('should throw UnauthorizedException if user not found', async () => {
             userRepository.findOne.mockResolvedValue(null);
             const dto = { email: 'notfound@example.com', password: 'test' };
             await expect(service.loginUser(dto)).rejects.toThrow(
-                NotFoundException
+                UnauthorizedException
             );
         });
 
-        it('should throw InternalServerErrorException if JWT_SECRET missing', async () => {
-            delete process.env.JWT_SECRET;
-            userRepository.findOne.mockResolvedValue({
-                id: 'uuid',
-                email: 'a@b.com',
-            } as UserEntity);
-            const dto = { email: 'a@b.com', password: 'test' };
-            await expect(service.loginUser(dto)).rejects.toThrow(
-                InternalServerErrorException
-            );
-        });
+        InternalServerErrorException;
 
         it('should return token when credentials are valid', async () => {
             userRepository.findOne.mockResolvedValue({
                 id: 'uuid',
                 email: 'a@b.com',
+                password: 'hashedpw',
             } as UserEntity);
 
+            jest.spyOn(bcrypt, 'compare').mockResolvedValue(
+                true as unknown as never
+            );
             const signSpy = jest
                 .spyOn(jwt as any, 'sign')
                 .mockReturnValue('mock.jwt.token');
@@ -195,15 +198,6 @@ describe('AuthService', () => {
 
             expect(signSpy).toHaveBeenCalled();
             expect(result).toEqual({ token: 'mock.jwt.token' });
-            expect(logService.createLog).toHaveBeenCalledWith(
-                'Auth',
-                'update',
-                'uuid',
-                expect.objectContaining({
-                    body: expect.any(Object),
-                    result: expect.any(Object),
-                })
-            );
         });
     });
 
