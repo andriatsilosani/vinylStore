@@ -21,7 +21,14 @@ import { UpdateVinylDto } from '../model/dto/updateVinyl.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { VinylEntity } from '../model/vinyl.entity';
 import { User } from '../../common/decorator/user.decorator';
+import {
+    ApiBearerAuth,
+    ApiOperation,
+    ApiResponse,
+    ApiTags,
+} from '@nestjs/swagger';
 
+@ApiTags('Vinyls')
 @Controller('vinyls')
 export class VinylController {
     constructor(
@@ -30,12 +37,28 @@ export class VinylController {
 
     @Get()
     @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'Get all vinyl records' })
+    @ApiResponse({
+        status: HttpStatus.OK,
+        description: 'List of all vinyl records retrieved successfully',
+        type: [VinylEntity],
+    })
     async getAll(): Promise<VinylEntity[]> {
         return this.vinylService.findAll();
     }
 
     @Get(':id')
     @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'Get a specific vinyl by ID' })
+    @ApiResponse({
+        status: HttpStatus.OK,
+        description: 'Vinyl record found successfully',
+        type: VinylDto,
+    })
+    @ApiResponse({
+        status: HttpStatus.NOT_FOUND,
+        description: 'Vinyl not found',
+    })
     async getOne(@Param('id') id: string): Promise<VinylDto> {
         return this.vinylService.findOne(id);
     }
@@ -43,6 +66,23 @@ export class VinylController {
     @Post()
     @HttpCode(HttpStatus.CREATED)
     @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @ApiOperation({
+        summary: 'Create a new vinyl record (requires authentication)',
+    })
+    @ApiResponse({
+        status: HttpStatus.CREATED,
+        description: 'Vinyl record created successfully',
+        type: VinylDto,
+    })
+    @ApiResponse({
+        status: HttpStatus.BAD_REQUEST,
+        description: 'Invalid input data',
+    })
+    @ApiResponse({
+        status: HttpStatus.UNAUTHORIZED,
+        description: 'Unauthorized: Missing or invalid token',
+    })
     async createVinyl(
         @Body() dto: CreateVinylDto,
         @User('id') userId: string
@@ -55,6 +95,27 @@ export class VinylController {
     @Put(':id')
     @HttpCode(HttpStatus.OK)
     @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @ApiOperation({
+        summary: 'Update a vinyl record (requires authentication)',
+    })
+    @ApiResponse({
+        status: HttpStatus.OK,
+        description: 'Vinyl record updated successfully',
+        type: VinylDto,
+    })
+    @ApiResponse({
+        status: HttpStatus.BAD_REQUEST,
+        description: 'At least one field must be provided',
+    })
+    @ApiResponse({
+        status: HttpStatus.UNAUTHORIZED,
+        description: 'Unauthorized: Missing or invalid token',
+    })
+    @ApiResponse({
+        status: HttpStatus.NOT_FOUND,
+        description: 'Vinyl not found',
+    })
     async updateVinyl(
         @Param('id') id: string,
         @Body() body: UpdateVinylDto,
@@ -76,6 +137,22 @@ export class VinylController {
     @Delete(':id')
     @HttpCode(HttpStatus.OK)
     @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @ApiOperation({
+        summary: 'Delete a vinyl record (requires authentication)',
+    })
+    @ApiResponse({
+        status: HttpStatus.OK,
+        description: 'Vinyl record deleted successfully',
+    })
+    @ApiResponse({
+        status: HttpStatus.UNAUTHORIZED,
+        description: 'Unauthorized: Missing or invalid token',
+    })
+    @ApiResponse({
+        status: HttpStatus.NOT_FOUND,
+        description: 'Vinyl not found',
+    })
     async deleteVinyl(
         @Param('id') id: string,
         @User('id') userId: string
